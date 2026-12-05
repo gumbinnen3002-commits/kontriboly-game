@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Контриболы — 11 сезонов</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#172235;color:#fff;font-family:system-ui,Arial}#world{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}.box{background:#101827eF;border:1px solid #ffffff3a;border-radius:13px;padding:10px 13px;box-shadow:0 5px 22px #0005;backdrop-filter:blur(7px)}
+#top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}#chapter{font-weight:850}#help{font-size:11px;color:#cbd5e1;margin-top:3px}#who{font-weight:800}#emotion{font-size:12px;color:#cbd5e1}
+#map{position:absolute;right:12px;top:92px;width:154px;height:154px;background:#d8e7c7;border:3px solid #fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 18px #0008}#map canvas{width:100%;height:100%}#maplabel{position:absolute;top:250px;right:12px;font-size:10px;background:#101827d9;padding:3px 7px;border-radius:6px}
+#buttons{position:absolute;left:10px;top:90px;display:flex;flex-direction:column;gap:6px;pointer-events:auto}button{border:0;border-radius:10px;padding:9px 12px;font-weight:800;cursor:pointer;background:#ffd36a;color:#172033}button.dark{background:#101827eF;color:#fff;border:1px solid #ffffff44}
+#dialog{display:none;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:min(650px,calc(100% - 20px));pointer-events:auto}#speaker{font-weight:900;color:#ffd36a}#line{min-height:46px;line-height:1.4;margin-top:4px}#dialog button{margin-top:8px}
+#toast{display:none;position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);background:#101827ed;border:1px solid #ffffff44;border-radius:12px;padding:10px 15px;text-align:center}
+#panel{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 22px));max-height:80%;overflow:auto;pointer-events:auto}#panel h2{margin:0 0 8px}#panel p{color:#d1d9e8;font-size:13px}#seasonlist{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#seasonlist button{background:#293852;color:white}#seasonlist button:disabled{opacity:.35}#inventory{display:flex;gap:7px;flex-wrap:wrap}.item{background:#293852;border:1px solid #52617a;border-radius:9px;padding:7px 9px;font-size:12px}
+#touch{display:none;position:absolute;bottom:16px;left:12px;pointer-events:auto}.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,45px);gap:4px}.pad button{background:#101827dd;color:white;border:1px solid #ffffff66;font-size:18px;touch-action:none}.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}#action{display:none;position:absolute;right:18px;bottom:26px;pointer-events:auto;width:65px;height:65px;border-radius:50%;font-size:18px}
+@media(pointer:coarse){#touch,#action{display:block}#help{max-width:190px}#map{width:116px;height:116px}#maplabel{top:210px}}
+</style></head><body>
+<div id="world"></div><div id="hud">
+<div id="top"><div class="box"><div id="chapter">Сезон 1 · Печенье</div><div id="help">WASD — движение · E — действие · мышь — камера</div></div><div class="box"><div id="who">Франция 🇫🇷</div><div id="emotion">Эмоция: нейтральная</div></div></div>
+<div id="map"><canvas id="mapcanvas" width="300" height="300"></canvas></div><div id="maplabel">Карта местности</div>
+<div id="buttons"><button class="dark" id="storyBtn">☰ Сюжеты</button><button class="dark" id="bagBtn">🎒 Предметы</button><button class="dark" id="helpBtn">❔ Помощь</button></div>
+<div id="dialog" class="box"><div id="speaker"></div><div id="line"></div><button id="next">Далее →</button></div>
+<div id="panel" class="box"><h2 id="panelTitle">Сюжеты</h2><div id="panelContent"></div><button id="close">Закрыть</button></div><div id="toast"></div>
+<div id="touch"><div class="pad"><button class="up" data-k="w">▲</button><button class="left" data-k="a">◀</button><button class="down" data-k="s">▼</button><button class="right" data-k="d">▶</button></div></div><button id="action">E</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.128.0/three.min.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+if(!window.THREE){$('toast').style.display='block';$('toast').textContent='Не удалось загрузить 3D-библиотеку. Проверь интернет и перезагрузи страницу.';return}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc9e8);scene.fog=new THREE.Fog(0x9bc9e8,32,95);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,200);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('world').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x62734c,1.7));let sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-15,25,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.95});
+let ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x6c9858));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+let road=new THREE.Mesh(new THREE.PlaneGeometry(7,95),mat(0x777b78));road.rotation.x=-Math.PI/2;road.position.set(0,.025,-5);scene.add(road);
+let road2=new THREE.Mesh(new THREE.PlaneGeometry(65,6),mat(0x777b78));road2.rotation.x=-Math.PI/2;road2.position.set(0,.03,-9);scene.add(road2);
+function cube(x,y,z,a,b,c,col){let m=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),mat(col));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+function tree(x,z){cube(x,.65,z,.35,1.3,.35,0x765238);let t=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),mat(0x347447));t.position.set(x,1.8,z);t.scale.set(1.1,1.2,1.1);t.castShadow=true;scene.add(t)}
+for(let i=0;i<48;i++){let x=(Math.random()-.5)*75,z=(Math.random()-.5)*75;if(Math.abs(x)>8||Math.abs(z)>13)tree(x,z)}
+// village, station and railway props
+for(let i=0;i<4;i++){let x=-17+i*11;cube(x,1.2,-19,5,2.4,4,i%2?0xc7b58e:0xb7bdc7);let roof=new THREE.Mesh(new THREE.ConeGeometry(3.8,1.7,4),mat(0x984e43));roof.position.set(x,3.1,-19);roof.rotation.y=Math.PI/4;scene.add(roof)}
+cube(12,.9,-5,9,1.8,5,0xc6c8c4);let stationSign=cube(12,2.3,-7,.15,1,.15,0x202b3c);
+for(let z=-29;z<1;z+=2){cube(-2,.12,z,.18,.18,1.8,0x493c32);cube(2,.12,z,.18,.18,1.8,0x493c32)}
+// flag canvases, face and emotion
+function flagCanvas(emoji){let c=document.createElement('canvas');c.width=256;c.height=160;let x=c.getContext('2d');x.clearRect(0,0,256,160);x.fillStyle='rgba(255,255,255,.96)';x.fillRect(0,0,256,160);x.font='130px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(emoji,128,83);return new THREE.CanvasTexture(c)}
+function ball(name,emoji,x,z,emotion='neutral'){let g=new THREE.Group();let sphere=new THREE.Mesh(new THREE.SphereGeometry(.83,32,24),mat(0xffffff));sphere.castShadow=true;sphere.receiveShadow=true;g.add(sphere);
+let flag=new THREE.Mesh(new THREE.PlaneGeometry(.82,.5),new THREE.MeshBasicMaterial({map:flagCanvas(emoji),transparent:true,side:THREE.DoubleSide}));flag.position.set(0,.05,.78);g.add(flag);
+let eyes=new THREE.Group();let eyeMat=new THREE.MeshBasicMaterial({color:0x151515});for(let ex of [-.22,.22]){let e=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),eyeMat);e.position.set(ex,.18,.75);eyes.add(e)}g.add(eyes);
+let mouth=new THREE.Mesh(new THREE.TorusGeometry(.12,.025,6,16,Math.PI),new THREE.MeshBasicMaterial({color:0x222222}));mouth.position.set(0,-.12,.77);mouth.rotation.z=Math.PI;g.add(mouth);
+let sh=new THREE.Mesh(new THREE.CircleGeometry(.78,20),new THREE.MeshBasicMaterial({color:0x182319,transparent:true,opacity:.22}));sh.rotation.x=-Math.PI/2;sh.position.y=-.81;g.add(sh);
+g.position.set(x,.84,z);scene.add(g);g.userData={name,emoji,eyes,mouth,flag,emotion};setEmotion(g,emotion);return g}
+function setEmotion(g,e){g.userData.emotion=e;let mouth=g.userData.mouth;mouth.scale.set(1,1,1);mouth.rotation.z=e==='sad'?0:Math.PI;if(e==='surprised'){mouth.scale.set(.65,1.3,1)}else if(e==='angry'){mouth.scale.set(1,.5,1)}}
+const player=ball('Франция','🇫🇷',0,3);
+const npcSpecs=[['Италия','🇮🇹',4,1,'happy'],['Печеньебол','🍪',-4,-3,'happy'],['Польша','🇵🇱',8,5,'neutral'],['Калининград','🌐',-9,5,'sad'],['Германия','🇩🇪',14,-5,'neutral'],['Словакия','🇸🇰',-13,-5,'surprised'],['Пруссия','⚫',0,-15,'angry'],['Латвия','🇱🇻',-18,7,'neutral'],['Эстония','🇪🇪',18,7,'sad'],['Швейцария','🇨🇭',18,-17,'happy'],['Литва','🇱🇹',-19,-17,'neutral']];
+const npcs=npcSpecs.map(a=>{let b=ball(a[0],a[1],a[2],a[3],a[4]);b.userData.home=new THREE.Vector3(a[2],.84,a[3]);return b});
+const itemDefs=[['Письмо','✉️',-5,-12],['Старый билет','🎫',7,-25],['Заметка','📄',-14,0],['Ключ','🗝️',20,-4],['Рабочий костюм','🧥',-21,14]];
+const items=itemDefs.map(([name,emoji,x,z])=>{let m=new THREE.Group();let base=new THREE.Mesh(new THREE.BoxGeometry(.55,.65,.15),mat(0xf1e6bd));m.add(base);let mark=new THREE.Mesh(new THREE.PlaneGeometry(.45,.45),new THREE.MeshBasicMaterial({map:flagCanvas(emoji),transparent:true,side:THREE.DoubleSide}));mark.position.z=.09;m.add(mark);m.position.set(x,.6,z);scene.add(m);m.userData={name,emoji,taken:false};return m});
+const seasons=[
+{title:'Сезон 1 · Печенье',char:'Франция',emoji:'🇫🇷',scene:[['Франция','Мы с Италией отправились искать печенье.'],['Италия','Давай проверим, что случилось!'],['Печеньебол','Я съел печенье…'],['Система','На станции на мгновение появляется оповещение «PRUSSIAN-AN/1».']]},
+{title:'Сезон 2 · Центральная Европа',char:'Польша',emoji:'🇵🇱',scene:[['Система','История переходит к Польше, Калининграду, Германии, Чехии, Словакии и странам Балтии.'],['Польша','Вокруг железных дорог происходит что-то странное.']]},
+{title:'Сезон 3 · Исчезновение',char:'Калининград',emoji:'🌐',scene:[['Калининград','Я видел Пруссию…'],['Система','В конце сезона Калининград замечает Пруссию, после чего тот исчезает.']]},
+{title:'Сезон 4 · Звонок',char:'Словакия',emoji:'🇸🇰',scene:[['Система','Фигура на скамейке — двойник Словакии, а не Польша. Германия исчезает.'],['Телефон','Prussia 02:49:15']]},
+{title:'Сезон 5 · «Узнаешь»',char:'Словакия',emoji:'🇸🇰',scene:[['Словакия','Узнаешь.'],['Система','Польша тайно встречалась со Словенией на скамейке. Германия в лаборатории. Сезон заканчивается вопросом Германии о железных дорогах.']]},
+{title:'Сезон 6 · Аппарат',char:'Эстония',emoji:'🇪🇪',scene:[['Система','На аппарате надпись «made for Germane empire». Эстония в больнице находит тот же звонок в комнате Германии.'],['Система','Латвия берёт рабочий костюм Калининграда, а позднее теряет его.']]},
+{title:'Сезон 7 · Прусские пути',char:'Польша',emoji:'🇵🇱',scene:[['Система','Появляются узкоколейные прусские пути. В конце Польша оказывается с Пруссией. Эстония всё ещё в больнице.']]},
+{title:'Сезон 8 · Третье место',char:'Пруссия',emoji:'⚫',scene:[['Система','Пруссия удерживает Польшу и Калининград. Для Литвы появляется третье место. Чехия, Россия, Беларусь и Украина оказываются в конфликте.']]},
+{title:'Сезон 9 · Поиски',char:'Латвия',emoji:'🇱🇻',scene:[['Система','Латвия оставляет Литву, чтобы отправиться на поиски.']]},
+{title:'Сезон 10 · Чёртов поезд',char:'Словакия',emoji:'🇸🇰',scene:[['Система','Латвия ищет рабочий костюм. Словакия открывает дверь, видит своего двойника и оказывается в подвале. Позже звонит Латвии.']]},
+{title:'Сезон 11 · Тайный злодей?',char:'Франция',emoji:'🇫🇷',scene:[['Франция','Я давно не видел Италию. Попрошу Швейцарию сделать устройство геопозиции.'],['Система','На станции листовка о пропаже Литвы. Связь исчезновений с Пруссией пока теория.'],['Система','«Ты следующий» может намекать на Италию, но это не подтверждено.']]}
+];
+let season=0,line=0,dialogOpen=false,inventory=JSON.parse(localStorage.getItem('cb_inv')||'[]'),unlocked=Number(localStorage.getItem('cb_season')||0),keys={},yaw=0,drag=false,lastX=0,lastY=0,pitch=.2;
+function toast(t){let el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2100)}
+function setCharacter(){let s=seasons[season];$('who').textContent=s.char+' '+s.emoji;player.userData.name=s.char;player.userData.emoji=s.emoji;player.userData.flag.material.map=flagCanvas(s.emoji);player.userData.flag.material.needsUpdate=true;$('chapter').textContent=s.title;player.position.set(0,.84,3);line=0;updateEmotion('neutral')}
+function updateEmotion(e){setEmotion(player,e);$('emotion').textContent='Эмоция: '+({neutral:'нейтральная',happy:'радость',sad:'грусть',angry:'злость',surprised:'удивление'}[e]||e)}
+function showLine(){let a=seasons[season].scene[line];$('speaker').textContent=a[0];$('line').textContent=a[1];$('dialog').style.display='block';dialogOpen=true;updateEmotion(/исчез|пропаж|странн|прусс/i.test(a[1])?'surprised':'neutral')}
+function nextLine(){line++;if(line>=seasons[season].scene.length){$('dialog').style.display='none';dialogOpen=false;toast('Сцена завершена. Исследуй локацию!');updateEmotion('neutral')}else showLine()}
+$('next').onclick=nextLine;
+function openPanel(title,html){$('panelTitle').textContent=title;$('panelContent').innerHTML=html;$('panel').style.display='block'}
+$('close').onclick=()=>$('panel').style.display='none';
+$('storyBtn').onclick=()=>{let h='<div id="seasonlist">';seasons.forEach((s,i)=>h+=`<button data-season="${i}" ${i>unlocked?'disabled':''}>${i+1}. ${s.title.split('·')[1]}</button>`);h+='</div><p>Прогресс сохраняется на этом устройстве. Персонаж меняется по центральному фокусу известного канона.</p>';openPanel('11 сезонов',h);document.querySelectorAll('[data-season]').forEach(b=>b.onclick=()=>{season=+b.dataset.season;$('panel').style.display='none';setCharacter();toast(seasons[season].title)})};
+$('bagBtn').onclick=()=>openPanel('🎒 Найденные предметы',inventory.length?'<div id="inventory">'+inventory.map(x=>`<span class="item">${x}</span>`).join('')+'</div>':'<p>Пока пусто. Ищи светящиеся предметы на карте и нажимай E рядом с ними.</p>');
+$('helpBtn').onclick=()=>openPanel('Как играть','<p><b>Компьютер:</b> WASD или стрелки — движение; E — поговорить или подобрать предмет; зажми левую кнопку мыши и двигай — камера.</p><p><b>Телефон:</b> экранные стрелки — ходьба; кнопка E — действие; проведи пальцем по миру — повернуть камеру.</p><p>Подходи близко к контриболам и предметам. Мини-карта показывает твою позицию.</p>');
+function interact(){if(dialogOpen){nextLine();return}let nearest=null,dist=4.2;for(let n of npcs){let d=n.position.distanceTo(player.position);if(d<dist){dist=d;nearest=n}}if(nearest){let s=seasons[season].scene[line];if(s){showLine()}else toast(nearest.userData.name+': пока нет дополнительной канонической реплики на этом этапе.');return}
+for(let it of items){if(!it.userData.taken&&it.position.distanceTo(player.position)<3){it.userData.taken=true;it.visible=false;inventory.push(it.userData.emoji+' '+it.userData.name);localStorage.setItem('cb_inv',JSON.stringify(inventory));toast('Найден предмет: '+it.userData.name);return}}
+toast('Подойди ближе к контриболу или предмету.')}
+$('action').onclick=interact;addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-k]').forEach(b=>{let k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();keys[k]=true};['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY});addEventListener('pointerup',()=>drag=false);addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-lastX)*.006;pitch=Math.max(-.1,Math.min(.65,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});
+const map=$('mapcanvas').getContext('2d');
+function drawMap(){map.clearRect(0,0,300,300);map.fillStyle='#b7d4a0';map.fillRect(0,0,300,300);map.fillStyle='#888';map.fillRect(140,0,20,300);map.fillRect(0,132,300,20);map.fillStyle='#b4b7b9';map.fillRect(32,42,46,30);map.fillRect(218,35,44,38);map.fillStyle='#554';map.fillRect(145,25,10,250);map.fillStyle='#e3d3a8';map.fillRect(35,200,50,35);map.fillStyle='#d22';map.beginPath();map.arc(150+player.position.x*2.7,150+player.position.z*2.7,6,0,Math.PI*2);map.fill();map.fillStyle='#244';for(let n of npcs){map.beginPath();map.arc(150+n.position.x*2.7,150+n.position.z*2.7,4,0,Math.PI*2);map.fill()}}
+let clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.05);if(!dialogOpen){let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);let v=new THREE.Vector3(s,0,-f);if(v.lengthSq()){v.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);player.position.addScaledVector(v,dt*6);player.rotation.y=Math.atan2(v.x,v.z)}}player.position.x=THREE.MathUtils.clamp(player.position.x,-38,38);player.position.z=THREE.MathUtils.clamp(player.position.z,-38,38);let target=player.position.clone().add(new THREE.Vector3(0,.4,0));let offset=new THREE.Vector3(Math.sin(yaw)*9,3.6+pitch*4,Math.cos(yaw)*9);camera.position.lerp(target.clone().add(offset),.12);camera.lookAt(target);npcs.forEach((n,i)=>{n.position.y=.84+Math.sin(performance.now()*.0015+i)*.035});items.forEach((it,i)=>{if(!it.userData.taken){it.rotation.y+=dt*.8;it.position.y=.6+Math.sin(performance.now()*.002+i)*.09}});renderer.render(scene,camera);drawMap()}
+setCharacter();animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+})();
+</script></body></html>
