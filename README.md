@@ -1,1 +1,0 @@
-# kontriboly-game
