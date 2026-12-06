@@ -1,93 +1,1185 @@
-<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Контриболы — 11 сезонов</title>
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Контриболы — v0.4.0</title>
+
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#172235;color:#fff;font-family:system-ui,Arial}#world{position:fixed;inset:0}canvas{display:block}
-#hud{position:fixed;inset:0;pointer-events:none}.box{background:#101827eF;border:1px solid #ffffff3a;border-radius:13px;padding:10px 13px;box-shadow:0 5px 22px #0005;backdrop-filter:blur(7px)}
-#top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}#chapter{font-weight:850}#help{font-size:11px;color:#cbd5e1;margin-top:3px}#who{font-weight:800}#emotion{font-size:12px;color:#cbd5e1}
-#map{position:absolute;right:12px;top:92px;width:154px;height:154px;background:#d8e7c7;border:3px solid #fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 18px #0008}#map canvas{width:100%;height:100%}#maplabel{position:absolute;top:250px;right:12px;font-size:10px;background:#101827d9;padding:3px 7px;border-radius:6px}
-#buttons{position:absolute;left:10px;top:90px;display:flex;flex-direction:column;gap:6px;pointer-events:auto}button{border:0;border-radius:10px;padding:9px 12px;font-weight:800;cursor:pointer;background:#ffd36a;color:#172033}button.dark{background:#101827eF;color:#fff;border:1px solid #ffffff44}
-#dialog{display:none;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:min(650px,calc(100% - 20px));pointer-events:auto}#speaker{font-weight:900;color:#ffd36a}#line{min-height:46px;line-height:1.4;margin-top:4px}#dialog button{margin-top:8px}
-#toast{display:none;position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);background:#101827ed;border:1px solid #ffffff44;border-radius:12px;padding:10px 15px;text-align:center}
-#panel{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 22px));max-height:80%;overflow:auto;pointer-events:auto}#panel h2{margin:0 0 8px}#panel p{color:#d1d9e8;font-size:13px}#seasonlist{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#seasonlist button{background:#293852;color:white}#seasonlist button:disabled{opacity:.35}#inventory{display:flex;gap:7px;flex-wrap:wrap}.item{background:#293852;border:1px solid #52617a;border-radius:9px;padding:7px 9px;font-size:12px}
-#touch{display:none;position:absolute;bottom:16px;left:12px;pointer-events:auto}.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,45px);gap:4px}.pad button{background:#101827dd;color:white;border:1px solid #ffffff66;font-size:18px;touch-action:none}.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}#action{display:none;position:absolute;right:18px;bottom:26px;pointer-events:auto;width:65px;height:65px;border-radius:50%;font-size:18px}
-@media(pointer:coarse){#touch,#action{display:block}#help{max-width:190px}#map{width:116px;height:116px}#maplabel{top:210px}}
-</style></head><body>
-<div id="world"></div><div id="hud">
-<div id="top"><div class="box"><div id="chapter">Сезон 1 · Печенье</div><div id="help">WASD — движение · E — действие · мышь — камера</div></div><div class="box"><div id="who">Франция 🇫🇷</div><div id="emotion">Эмоция: нейтральная</div></div></div>
-<div id="map"><canvas id="mapcanvas" width="300" height="300"></canvas></div><div id="maplabel">Карта местности</div>
-<div id="buttons"><button class="dark" id="storyBtn">☰ Сюжеты</button><button class="dark" id="bagBtn">🎒 Предметы</button><button class="dark" id="helpBtn">❔ Помощь</button></div>
-<div id="dialog" class="box"><div id="speaker"></div><div id="line"></div><button id="next">Далее →</button></div>
-<div id="panel" class="box"><h2 id="panelTitle">Сюжеты</h2><div id="panelContent"></div><button id="close">Закрыть</button></div><div id="toast"></div>
-<div id="touch"><div class="pad"><button class="up" data-k="w">▲</button><button class="left" data-k="a">◀</button><button class="down" data-k="s">▼</button><button class="right" data-k="d">▶</button></div></div><button id="action">E</button>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #172235;
+  color: white;
+  font-family: system-ui, sans-serif;
+  touch-action: none;
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.panel {
+  position: fixed;
+  z-index: 5;
+  background: rgba(12, 22, 39, .88);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 14px;
+  padding: 12px;
+  backdrop-filter: blur(8px);
+}
+
+#info {
+  top: 10px;
+  left: 10px;
+  width: min(290px, 75vw);
+}
+
+#seasonTitle {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+#character {
+  margin-top: 8px;
+  color: #ffd76b;
+  font-weight: bold;
+}
+
+#goalTitle {
+  margin-top: 12px;
+  color: #ffe16b;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+#goal {
+  margin-top: 4px;
+  font-size: 14px;
+}
+
+#hint {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #b8c8dc;
+}
+
+#menu {
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 13px;
+  color: white;
+  background: #344d70;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+button:active {
+  transform: scale(.95);
+  background: #5279aa;
+}
+
+#controls {
+  position: fixed;
+  z-index: 6;
+  bottom: 18px;
+  left: 15px;
+  display: grid;
+  grid-template-columns: 48px 48px 48px;
+  grid-template-rows: 48px 48px;
+  gap: 5px;
+}
+
+#controls button {
+  font-size: 20px;
+  padding: 0;
+  background: rgba(35,55,83,.9);
+  border: 1px solid #8298b7;
+}
+
+#up { grid-column: 2; }
+#left { grid-column: 1; grid-row: 2; }
+#down { grid-column: 2; grid-row: 2; }
+#right { grid-column: 3; grid-row: 2; }
+
+#action {
+  position: fixed;
+  z-index: 6;
+  bottom: 30px;
+  right: 22px;
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  background: #d59b36;
+  color: #20170b;
+  font-size: 23px;
+}
+
+#dialog {
+  position: fixed;
+  z-index: 10;
+  bottom: 115px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(440px, 90vw);
+  display: none;
+  line-height: 1.5;
+}
+
+#dialogName {
+  color: #ffdc7a;
+  font-weight: 900;
+  margin-bottom: 5px;
+}
+
+#map {
+  position: fixed;
+  z-index: 4;
+  right: 12px;
+  bottom: 110px;
+  width: 110px;
+  height: 85px;
+  border: 2px solid #91a8c6;
+  border-radius: 9px;
+  background: rgba(20,35,54,.8);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+}
+
+#seasonScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  background: rgba(7,14,27,.96);
+  padding: 25px;
+  overflow-y: auto;
+}
+
+#seasonScreen h2 {
+  margin-bottom: 15px;
+}
+
+.seasonButton {
+  display: block;
+  width: 100%;
+  margin: 7px 0;
+  text-align: left;
+}
+
+@media(max-width:600px) {
+  #map {
+    width: 85px;
+    height: 65px;
+    bottom: 105px;
+  }
+}
+</style>
+</head>
+
+<body>
+<div id="game"></div>
+
+<div id="info" class="panel">
+  <div id="seasonTitle">Сезон 1 · Печенье</div>
+  <div id="character">Франция 🇫🇷</div>
+  <div id="goalTitle">ТВОЯ ЦЕЛЬ</div>
+  <div id="goal">Поговори с Италией.</div>
+  <div id="hint">Подойди к контриболу и нажми E.</div>
+</div>
+
+<div id="menu" class="panel">
+  <button onclick="openSeasons()">☰ Сезоны</button>
+  <button onclick="showInventory()">🎒 Предметы</button>
+  <button onclick="showHelp()">❔ Управление</button>
+</div>
+
+<div id="map">Карта локации</div>
+
+<div id="controls">
+  <button id="up">▲</button>
+  <button id="left">◀</button>
+  <button id="down">▼</button>
+  <button id="right">▶</button>
+</div>
+
+<button id="action" onclick="interact()">E</button>
+
+<div id="dialog" class="panel">
+  <div id="dialogName"></div>
+  <div id="dialogText"></div>
+  <button onclick="closeDialog()" style="margin-top:10px">Далее</button>
+</div>
+
+<div id="seasonScreen">
+  <h2>Выбери сезон</h2>
+  <div id="seasonList"></div>
+  <button onclick="closeSeasons()">Закрыть</button>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.128.0/three.min.js"></script>
-<script>
-(function(){
-const $=id=>document.getElementById(id);
-if(!window.THREE){$('toast').style.display='block';$('toast').textContent='Не удалось загрузить 3D-библиотеку. Проверь интернет и перезагрузи страницу.';return}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc9e8);scene.fog=new THREE.Fog(0x9bc9e8,32,95);
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,200);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('world').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x62734c,1.7));let sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-15,25,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.95});
-let ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x6c9858));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-let road=new THREE.Mesh(new THREE.PlaneGeometry(7,95),mat(0x777b78));road.rotation.x=-Math.PI/2;road.position.set(0,.025,-5);scene.add(road);
-let road2=new THREE.Mesh(new THREE.PlaneGeometry(65,6),mat(0x777b78));road2.rotation.x=-Math.PI/2;road2.position.set(0,.03,-9);scene.add(road2);
-function cube(x,y,z,a,b,c,col){let m=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),mat(col));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
-function tree(x,z){cube(x,.65,z,.35,1.3,.35,0x765238);let t=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),mat(0x347447));t.position.set(x,1.8,z);t.scale.set(1.1,1.2,1.1);t.castShadow=true;scene.add(t)}
-for(let i=0;i<48;i++){let x=(Math.random()-.5)*75,z=(Math.random()-.5)*75;if(Math.abs(x)>8||Math.abs(z)>13)tree(x,z)}
-// village, station and railway props
-for(let i=0;i<4;i++){let x=-17+i*11;cube(x,1.2,-19,5,2.4,4,i%2?0xc7b58e:0xb7bdc7);let roof=new THREE.Mesh(new THREE.ConeGeometry(3.8,1.7,4),mat(0x984e43));roof.position.set(x,3.1,-19);roof.rotation.y=Math.PI/4;scene.add(roof)}
-cube(12,.9,-5,9,1.8,5,0xc6c8c4);let stationSign=cube(12,2.3,-7,.15,1,.15,0x202b3c);
-for(let z=-29;z<1;z+=2){cube(-2,.12,z,.18,.18,1.8,0x493c32);cube(2,.12,z,.18,.18,1.8,0x493c32)}
-// flag canvases, face and emotion
-function flagCanvas(emoji){let c=document.createElement('canvas');c.width=256;c.height=160;let x=c.getContext('2d');x.clearRect(0,0,256,160);x.fillStyle='rgba(255,255,255,.96)';x.fillRect(0,0,256,160);x.font='130px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(emoji,128,83);return new THREE.CanvasTexture(c)}
-function ball(name,emoji,x,z,emotion='neutral'){let g=new THREE.Group();let sphere=new THREE.Mesh(new THREE.SphereGeometry(.83,32,24),mat(0xffffff));sphere.castShadow=true;sphere.receiveShadow=true;g.add(sphere);
-let flag=new THREE.Mesh(new THREE.PlaneGeometry(.82,.5),new THREE.MeshBasicMaterial({map:flagCanvas(emoji),transparent:true,side:THREE.DoubleSide}));flag.position.set(0,.05,.78);g.add(flag);
-let eyes=new THREE.Group();let eyeMat=new THREE.MeshBasicMaterial({color:0x151515});for(let ex of [-.22,.22]){let e=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),eyeMat);e.position.set(ex,.18,.75);eyes.add(e)}g.add(eyes);
-let mouth=new THREE.Mesh(new THREE.TorusGeometry(.12,.025,6,16,Math.PI),new THREE.MeshBasicMaterial({color:0x222222}));mouth.position.set(0,-.12,.77);mouth.rotation.z=Math.PI;g.add(mouth);
-let sh=new THREE.Mesh(new THREE.CircleGeometry(.78,20),new THREE.MeshBasicMaterial({color:0x182319,transparent:true,opacity:.22}));sh.rotation.x=-Math.PI/2;sh.position.y=-.81;g.add(sh);
-g.position.set(x,.84,z);scene.add(g);g.userData={name,emoji,eyes,mouth,flag,emotion};setEmotion(g,emotion);return g}
-function setEmotion(g,e){g.userData.emotion=e;let mouth=g.userData.mouth;mouth.scale.set(1,1,1);mouth.rotation.z=e==='sad'?0:Math.PI;if(e==='surprised'){mouth.scale.set(.65,1.3,1)}else if(e==='angry'){mouth.scale.set(1,.5,1)}}
-const player=ball('Франция','🇫🇷',0,3);
-const npcSpecs=[['Италия','🇮🇹',4,1,'happy'],['Печеньебол','🍪',-4,-3,'happy'],['Польша','🇵🇱',8,5,'neutral'],['Калининград','🌐',-9,5,'sad'],['Германия','🇩🇪',14,-5,'neutral'],['Словакия','🇸🇰',-13,-5,'surprised'],['Пруссия','⚫',0,-15,'angry'],['Латвия','🇱🇻',-18,7,'neutral'],['Эстония','🇪🇪',18,7,'sad'],['Швейцария','🇨🇭',18,-17,'happy'],['Литва','🇱🇹',-19,-17,'neutral']];
-const npcs=npcSpecs.map(a=>{let b=ball(a[0],a[1],a[2],a[3],a[4]);b.userData.home=new THREE.Vector3(a[2],.84,a[3]);return b});
-const itemDefs=[['Письмо','✉️',-5,-12],['Старый билет','🎫',7,-25],['Заметка','📄',-14,0],['Ключ','🗝️',20,-4],['Рабочий костюм','🧥',-21,14]];
-const items=itemDefs.map(([name,emoji,x,z])=>{let m=new THREE.Group();let base=new THREE.Mesh(new THREE.BoxGeometry(.55,.65,.15),mat(0xf1e6bd));m.add(base);let mark=new THREE.Mesh(new THREE.PlaneGeometry(.45,.45),new THREE.MeshBasicMaterial({map:flagCanvas(emoji),transparent:true,side:THREE.DoubleSide}));mark.position.z=.09;m.add(mark);m.position.set(x,.6,z);scene.add(m);m.userData={name,emoji,taken:false};return m});
-const seasons=[
-{title:'Сезон 1 · Печенье',char:'Франция',emoji:'🇫🇷',scene:[['Франция','Мы с Италией отправились искать печенье.'],['Италия','Давай проверим, что случилось!'],['Печеньебол','Я съел печенье…'],['Система','На станции на мгновение появляется оповещение «PRUSSIAN-AN/1».']]},
-{title:'Сезон 2 · Центральная Европа',char:'Польша',emoji:'🇵🇱',scene:[['Система','История переходит к Польше, Калининграду, Германии, Чехии, Словакии и странам Балтии.'],['Польша','Вокруг железных дорог происходит что-то странное.']]},
-{title:'Сезон 3 · Исчезновение',char:'Калининград',emoji:'🌐',scene:[['Калининград','Я видел Пруссию…'],['Система','В конце сезона Калининград замечает Пруссию, после чего тот исчезает.']]},
-{title:'Сезон 4 · Звонок',char:'Словакия',emoji:'🇸🇰',scene:[['Система','Фигура на скамейке — двойник Словакии, а не Польша. Германия исчезает.'],['Телефон','Prussia 02:49:15']]},
-{title:'Сезон 5 · «Узнаешь»',char:'Словакия',emoji:'🇸🇰',scene:[['Словакия','Узнаешь.'],['Система','Польша тайно встречалась со Словенией на скамейке. Германия в лаборатории. Сезон заканчивается вопросом Германии о железных дорогах.']]},
-{title:'Сезон 6 · Аппарат',char:'Эстония',emoji:'🇪🇪',scene:[['Система','На аппарате надпись «made for Germane empire». Эстония в больнице находит тот же звонок в комнате Германии.'],['Система','Латвия берёт рабочий костюм Калининграда, а позднее теряет его.']]},
-{title:'Сезон 7 · Прусские пути',char:'Польша',emoji:'🇵🇱',scene:[['Система','Появляются узкоколейные прусские пути. В конце Польша оказывается с Пруссией. Эстония всё ещё в больнице.']]},
-{title:'Сезон 8 · Третье место',char:'Пруссия',emoji:'⚫',scene:[['Система','Пруссия удерживает Польшу и Калининград. Для Литвы появляется третье место. Чехия, Россия, Беларусь и Украина оказываются в конфликте.']]},
-{title:'Сезон 9 · Поиски',char:'Латвия',emoji:'🇱🇻',scene:[['Система','Латвия оставляет Литву, чтобы отправиться на поиски.']]},
-{title:'Сезон 10 · Чёртов поезд',char:'Словакия',emoji:'🇸🇰',scene:[['Система','Латвия ищет рабочий костюм. Словакия открывает дверь, видит своего двойника и оказывается в подвале. Позже звонит Латвии.']]},
-{title:'Сезон 11 · Тайный злодей?',char:'Франция',emoji:'🇫🇷',scene:[['Франция','Я давно не видел Италию. Попрошу Швейцарию сделать устройство геопозиции.'],['Система','На станции листовка о пропаже Литвы. Связь исчезновений с Пруссией пока теория.'],['Система','«Ты следующий» может намекать на Италию, но это не подтверждено.']]}
+
+
+// ===== ЧАСТЬ 2. 3D-МИР И КОНТРИБОЛЫ =====
+
+const game = document.getElementById("game");
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9bc9e8);
+scene.fog = new THREE.Fog(0x9bc9e8, 35, 100);
+
+const camera = new THREE.PerspectiveCamera(
+  65,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  150
+);
+camera.position.set(0, 8, 12);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+game.appendChild(renderer.domElement);
+
+const ambient = new THREE.HemisphereLight(0xffffff, 0x526b46, 2);
+scene.add(ambient);
+
+const sunlight = new THREE.DirectionalLight(0xffffff, 2);
+sunlight.position.set(-8, 15, 8);
+sunlight.castShadow = true;
+scene.add(sunlight);
+
+// Земля
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(100, 100),
+  new THREE.MeshStandardMaterial({ color: 0x6caa58 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Дорожки
+function makePath(x, z, width, length) {
+  const path = new THREE.Mesh(
+    new THREE.PlaneGeometry(width, length),
+    new THREE.MeshStandardMaterial({ color: 0xc6ad83 })
+  );
+  path.rotation.x = -Math.PI / 2;
+  path.position.set(x, 0.025, z);
+  scene.add(path);
+}
+
+makePath(0, 0, 5, 45);
+makePath(0, 0, 35, 4);
+
+// Деревья
+function makeTree(x, z) {
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.18, 0.25, 1.4, 8),
+    new THREE.MeshStandardMaterial({ color: 0x76502f })
+  );
+  trunk.position.set(x, 0.7, z);
+  trunk.castShadow = true;
+  scene.add(trunk);
+
+  const leaves = new THREE.Mesh(
+    new THREE.SphereGeometry(0.9, 12, 10),
+    new THREE.MeshStandardMaterial({ color: 0x277b42 })
+  );
+  leaves.position.set(x, 1.8, z);
+  leaves.castShadow = true;
+  scene.add(leaves);
+}
+
+for (let i = 0; i < 35; i++) {
+  const x = (Math.random() - 0.5) * 45;
+  const z = (Math.random() - 0.5) * 45;
+
+  if (Math.abs(x) > 4 || Math.abs(z) > 7) {
+    makeTree(x, z);
+  }
+}
+
+// Камни
+for (let i = 0; i < 15; i++) {
+  const stone = new THREE.Mesh(
+    new THREE.DodecahedronGeometry(0.35),
+    new THREE.MeshStandardMaterial({ color: 0x858c91 })
+  );
+  stone.position.set(
+    (Math.random() - 0.5) * 35,
+    0.25,
+    (Math.random() - 0.5) * 35
+  );
+  stone.scale.set(1.3, 0.7, 1);
+  scene.add(stone);
+}
+
+// Создание текстуры флага
+function flagTexture(colors, type = "horizontal") {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+
+  const ctx = canvas.getContext("2d");
+
+  if (type === "vertical") {
+    const w = canvas.width / colors.length;
+    colors.forEach((color, i) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(i * w, 0, w + 1, 256);
+    });
+  } else {
+    const h = canvas.height / colors.length;
+    colors.forEach((color, i) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(0, i * h, 256, h + 1);
+    });
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+// Флаги
+const flags = {
+  "Франция": flagTexture(["#0055A4", "#FFFFFF", "#EF4135"], "vertical"),
+  "Италия": flagTexture(["#009246", "#FFFFFF", "#CE2B37"], "vertical"),
+  "Германия": flagTexture(["#000000", "#DD0000", "#FFCE00"]),
+  "Польша": flagTexture(["#FFFFFF", "#DC143C"]),
+  "Россия": flagTexture(["#FFFFFF", "#0039A6", "#D52B1E"]),
+  "Чехия": flagTexture(["#FFFFFF", "#D7141A"]),
+  "Словакия": flagTexture(["#FFFFFF", "#0B4EA2", "#EE1C25"]),
+  "Латвия": flagTexture(["#9E3039", "#FFFFFF", "#9E3039"]),
+  "Литва": flagTexture(["#FDB913", "#006A44", "#C1272D"]),
+  "Эстония": flagTexture(["#4891D9", "#000000", "#FFFFFF"]),
+  "Беларусь": flagTexture(["#C8313E", "#4AA657", "#FFFFFF"]),
+  "Украина": flagTexture(["#0057B7", "#FFD700"]),
+  "Швейцария": flagTexture(["#D52B1E", "#FFFFFF", "#D52B1E"]),
+  "Словения": flagTexture(["#FFFFFF", "#005DA4", "#ED1C24"]),
+  "Калининград": flagTexture(["#FFFFFF", "#D52B1E", "#FFFFFF"])
+};
+
+// Контриболы
+const characters = [];
+let player = null;
+
+function makeBall(name, x, z, isPlayer = false) {
+  const group = new THREE.Group();
+
+  const material = new THREE.MeshStandardMaterial({
+    map: flags[name] || flags["Франция"],
+    roughness: 0.8
+  });
+
+  const sphere = new THREE.Mesh(
+    new THREE.SphereGeometry(0.85, 32, 24),
+    material
+  );
+  sphere.position.y = 0.9;
+  sphere.castShadow = true;
+  sphere.receiveShadow = true;
+  group.add(sphere);
+
+  // Глаза
+  const eyeMaterial = new THREE.MeshStandardMaterial({
+    color: 0xffffff
+  });
+
+  const pupilMaterial = new THREE.MeshStandardMaterial({
+    color: 0x151515
+  });
+
+  for (const side of [-1, 1]) {
+    const eye = new THREE.Mesh(
+      new THREE.SphereGeometry(0.16, 12, 10),
+      eyeMaterial
+    );
+    eye.position.set(side * 0.27, 1.05, 0.72);
+    eye.scale.set(1, 1.15, 0.45);
+    group.add(eye);
+
+    const pupil = new THREE.Mesh(
+      new THREE.SphereGeometry(0.075, 10, 8),
+      pupilMaterial
+    );
+    pupil.position.set(side * 0.27, 1.04, 0.79);
+    group.add(pupil);
+  }
+
+  // Рот
+  const mouth = new THREE.Mesh(
+    new THREE.TorusGeometry(0.12, 0.025, 8, 20, Math.PI),
+    new THREE.MeshStandardMaterial({ color: 0x241414 })
+  );
+  mouth.position.set(0, 0.73, 0.82);
+  mouth.rotation.z = Math.PI;
+  group.add(mouth);
+
+  group.position.set(x, 0, z);
+  group.userData = {
+    name,
+    isPlayer,
+    baseY: 0,
+    mood: "нейтральная"
+  };
+
+  scene.add(group);
+  characters.push(group);
+
+  if (isPlayer) player = group;
+
+  return group;
+}
+
+// Персонажи первого сезона
+makeBall("Франция", 0, 0, true);
+makeBall("Италия", 3, -3);
+makeBall("Германия", -7, 4);
+
+// Небольшой домик
+function makeHouse(x, z) {
+  const house = new THREE.Group();
+
+  const walls = new THREE.Mesh(
+    new THREE.BoxGeometry(3, 2.2, 2.5),
+    new THREE.MeshStandardMaterial({ color: 0xe3d1ad })
+  );
+  walls.position.y = 1.1;
+  house.add(walls);
+
+  const roof = new THREE.Mesh(
+    new THREE.ConeGeometry(2.3, 1.5, 4),
+    new THREE.MeshStandardMaterial({ color: 0x9d4437 })
+  );
+  roof.position.y = 2.8;
+  roof.rotation.y = Math.PI / 4;
+  house.add(roof);
+
+  house.position.set(x, 0, z);
+  scene.add(house);
+}
+
+makeHouse(-6, -6);
+makeHouse(7, 7);
+
+// Движение игрока
+const keys = {};
+const movement = { x: 0, z: 0 };
+
+window.addEventListener("keydown", e => {
+  keys[e.key.toLowerCase()] = true;
+
+  if (e.key.toLowerCase() === "e") {
+    interact();
+  }
+});
+
+window.addEventListener("keyup", e => {
+  keys[e.key.toLowerCase()] = false;
+});
+
+function bindMove(id, direction) {
+  const button = document.getElementById(id);
+
+  button.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    movement[direction] = 1;
+  });
+
+  const stop = e => {
+    e.preventDefault();
+    movement[direction] = 0;
+  };
+
+  button.addEventListener("pointerup", stop);
+  button.addEventListener("pointerleave", stop);
+  button.addEventListener("pointercancel", stop);
+}
+
+bindMove("up", "z");
+bindMove("down", "z");
+bindMove("left", "x");
+bindMove("right", "x");
+
+document.getElementById("up").addEventListener("pointerdown", () => {
+  movement.z = -1;
+});
+document.getElementById("down").addEventListener("pointerdown", () => {
+  movement.z = 1;
+});
+document.getElementById("left").addEventListener("pointerdown", () => {
+  movement.x = -1;
+});
+document.getElementById("right").addEventListener("pointerdown", () => {
+  movement.x = 1;
+});
+
+// Камера следует за игроком
+function updateCamera() {
+  if (!player) return;
+
+  const target = new THREE.Vector3(
+    player.position.x,
+    0,
+    player.position.z
+  );
+
+  camera.position.x += (target.x - camera.position.x) * 0.06;
+  camera.position.z += (target.z + 12 - camera.position.z) * 0.06;
+  camera.position.y += (8 - camera.position.y) * 0.06;
+
+  camera.lookAt(target.x, 0, target.z);
+}
+
+// Перемещение персонажа
+function updateMovement() {
+  if (!player) return;
+
+  let dx = 0;
+  let dz = 0;
+
+  if (keys["w"] || keys["arrowup"]) dz -= 1;
+  if (keys["s"] || keys["arrowdown"]) dz += 1;
+  if (keys["a"] || keys["arrowleft"]) dx -= 1;
+  if (keys["d"] || keys["arrowright"]) dx += 1;
+
+  if (movement.x !== 0) dx = movement.x;
+  if (movement.z !== 0) dz = movement.z;
+
+  const length = Math.hypot(dx, dz);
+
+  if (length > 0) {
+    player.position.x += dx / length * 0.12;
+    player.position.z += dz / length * 0.12;
+
+    player.rotation.y = Math.atan2(dx, dz);
+  }
+
+  player.position.x = THREE.MathUtils.clamp(player.position.x, -40, 40);
+  player.position.z = THREE.MathUtils.clamp(player.position.z, -40, 40);
+}
+
+// Анимация контриболов
+const clock = new THREE.Clock();
+
+function animateBalls() {
+  const time = clock.getElapsedTime();
+
+  characters.forEach((ball, index) => {
+    ball.position.y = Math.sin(time * 2 + index) * 0.06;
+  });
+}
+
+// Главный цикл
+function gameLoop() {
+  requestAnimationFrame(gameLoop);
+
+  updateMovement();
+  updateCamera();
+  animateBalls();
+
+  renderer.render(scene, camera);
+}
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+gameLoop();
+
+// ===== КОНЕЦ ЧАСТИ 2 =====
+
+
+// ===== ЧАСТЬ 3. СЕЗОНЫ, ДИАЛОГИ И ЗАДАНИЯ =====
+
+const seasonData = [
+  {
+    title: "Сезон 1 · Печенье",
+    player: "Франция",
+    target: "Италия",
+    goal: "Поговори с Италией.",
+    people: ["Италия", "Германия"],
+    dialogue: [
+      ["Франция", "Италия, ты не видел печенье?"],
+      ["Италия", "Нет. Но я тоже хотел его найти."],
+      ["Франция", "Тогда будем искать вместе!"],
+      ["Италия", "Хорошо. Посмотрим возле станции."]
+    ]
+  },
+  {
+    title: "Сезон 2 · Загадка железных дорог",
+    player: "Польша",
+    target: "Германия",
+    goal: "Поговори с Германией.",
+    people: ["Германия", "Калининград", "Чехия", "Словакия"],
+    dialogue: [
+      ["Польша", "Нужно разобраться, что происходит с железными дорогами."],
+      ["Германия", "Сначала надо понять, что именно случилось."],
+      ["Польша", "Похоже, эта история только начинается."]
+    ]
+  },
+  {
+    title: "Сезон 3 · Таинственная встреча",
+    player: "Калининград",
+    target: "Польша",
+    goal: "Поговори с Польшей.",
+    people: ["Польша", "Германия", "Чехия"],
+    dialogue: [
+      ["Калининград", "Я видел кое-кого…"],
+      ["Польша", "Кого именно?"],
+      ["Калининград", "Пруссию. А потом он исчез."]
+    ]
+  },
+  {
+    title: "Сезон 4 · Звонок",
+    player: "Словакия",
+    target: "Чехия",
+    goal: "Поговори с Чехией.",
+    people: ["Чехия", "Польша"],
+    dialogue: [
+      ["Словакия", "Мне нужно понять, что происходит."],
+      ["Чехия", "Ты что-нибудь узнала?"],
+      ["Словакия", "Мне звонили. Там было имя Пруссии и время 02:49:15."]
+    ]
+  },
+  {
+    title: "Сезон 5 · Узнаешь",
+    player: "Польша",
+    target: "Словакия",
+    goal: "Поговори со Словакией.",
+    people: ["Словакия", "Словения", "Германия"],
+    dialogue: [
+      ["Польша", "Ты знаешь, что происходит?"],
+      ["Словакия", "Узнаешь."],
+      ["Польша", "Почему ты ничего не объясняешь?"],
+      ["Словакия", "Пока рано."]
+    ]
+  },
+  {
+    title: "Сезон 6 · Аппарат",
+    player: "Эстония",
+    target: "Латвия",
+    goal: "Поговори с Латвией.",
+    people: ["Латвия", "Германия", "Польша"],
+    dialogue: [
+      ["Эстония", "На аппарате была надпись: made for Germane empire."],
+      ["Латвия", "Ты уверена?"],
+      ["Эстония", "Да. И я снова увидела звонок Пруссии 02:49:15."]
+    ]
+  },
+  {
+    title: "Сезон 7 · Прусские пути",
+    player: "Польша",
+    target: "Пруссия",
+    goal: "Найди Пруссию.",
+    people: ["Пруссия", "Эстония", "Латвия"],
+    dialogue: [
+      ["Польша", "Это узкоколейные прусские пути…"],
+      ["Пруссия", "Ты всё-таки добрался сюда."],
+      ["Польша", "Нам нужно поговорить."]
+    ]
+  },
+  {
+    title: "Сезон 8 · Третье место",
+    player: "Литва",
+    target: "Калининград",
+    goal: "Поговори с Калининградом.",
+    people: ["Калининград", "Польша", "Чехия", "Россия", "Беларусь", "Украина"],
+    dialogue: [
+      ["Литва", "Что происходит?"],
+      ["Калининград", "Пруссия удерживает нас."],
+      ["Польша", "Нам нужно понять, что делать дальше."]
+    ]
+  },
+  {
+    title: "Сезон 9 · Поиски",
+    player: "Литва",
+    target: "Чехия",
+    goal: "Поговори с Чехией.",
+    people: ["Чехия", "Латвия"],
+    dialogue: [
+      ["Литва", "Латвия ушла искать кое-что."],
+      ["Чехия", "Она сказала, куда направляется?"],
+      ["Литва", "Нет. Она просто ушла."]
+    ]
+  },
+  {
+    title: "Сезон 10 · Чёртов поезд",
+    player: "Словакия",
+    target: "Латвия",
+    goal: "Попробуй связаться с Латвией.",
+    people: ["Латвия", "Литва", "Чехия"],
+    dialogue: [
+      ["Словакия", "Я открыла дверь… и увидела свою копию."],
+      ["Словакия", "Потом оказалась в подвале."],
+      ["Словакия", "Надо позвонить Латвии."]
+    ]
+  },
+  {
+    title: "Сезон 11 · Тайный злодей?",
+    player: "Франция",
+    target: "Швейцария",
+    goal: "Поговори со Швейцарией.",
+    people: ["Швейцария", "Литва", "Италия"],
+    dialogue: [
+      ["Франция", "Я давно не видел Италию."],
+      ["Франция", "Швейцария, мне нужно твоё устройство для геопозиции."],
+      ["Швейцария", "Хорошо. Попробуем разобраться."],
+      ["Франция", "На станции ещё и объявление о пропаже Литвы…"]
+    ]
+  }
 ];
-let season=0,line=0,dialogOpen=false,inventory=JSON.parse(localStorage.getItem('cb_inv')||'[]'),unlocked=Number(localStorage.getItem('cb_season')||0),keys={},yaw=0,drag=false,lastX=0,lastY=0,pitch=.2;
-function toast(t){let el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2100)}
-function setCharacter(){let s=seasons[season];$('who').textContent=s.char+' '+s.emoji;player.userData.name=s.char;player.userData.emoji=s.emoji;player.userData.flag.material.map=flagCanvas(s.emoji);player.userData.flag.material.needsUpdate=true;$('chapter').textContent=s.title;player.position.set(0,.84,3);line=0;updateEmotion('neutral')}
-function updateEmotion(e){setEmotion(player,e);$('emotion').textContent='Эмоция: '+({neutral:'нейтральная',happy:'радость',sad:'грусть',angry:'злость',surprised:'удивление'}[e]||e)}
-function showLine(){let a=seasons[season].scene[line];$('speaker').textContent=a[0];$('line').textContent=a[1];$('dialog').style.display='block';dialogOpen=true;updateEmotion(/исчез|пропаж|странн|прусс/i.test(a[1])?'surprised':'neutral')}
-function nextLine(){line++;if(line>=seasons[season].scene.length){$('dialog').style.display='none';dialogOpen=false;toast('Сцена завершена. Исследуй локацию!');updateEmotion('neutral')}else showLine()}
-$('next').onclick=nextLine;
-function openPanel(title,html){$('panelTitle').textContent=title;$('panelContent').innerHTML=html;$('panel').style.display='block'}
-$('close').onclick=()=>$('panel').style.display='none';
-$('storyBtn').onclick=()=>{let h='<div id="seasonlist">';seasons.forEach((s,i)=>h+=`<button data-season="${i}" ${i>unlocked?'disabled':''}>${i+1}. ${s.title.split('·')[1]}</button>`);h+='</div><p>Прогресс сохраняется на этом устройстве. Персонаж меняется по центральному фокусу известного канона.</p>';openPanel('11 сезонов',h);document.querySelectorAll('[data-season]').forEach(b=>b.onclick=()=>{season=+b.dataset.season;$('panel').style.display='none';setCharacter();toast(seasons[season].title)})};
-$('bagBtn').onclick=()=>openPanel('🎒 Найденные предметы',inventory.length?'<div id="inventory">'+inventory.map(x=>`<span class="item">${x}</span>`).join('')+'</div>':'<p>Пока пусто. Ищи светящиеся предметы на карте и нажимай E рядом с ними.</p>');
-$('helpBtn').onclick=()=>openPanel('Как играть','<p><b>Компьютер:</b> WASD или стрелки — движение; E — поговорить или подобрать предмет; зажми левую кнопку мыши и двигай — камера.</p><p><b>Телефон:</b> экранные стрелки — ходьба; кнопка E — действие; проведи пальцем по миру — повернуть камеру.</p><p>Подходи близко к контриболам и предметам. Мини-карта показывает твою позицию.</p>');
-function interact(){if(dialogOpen){nextLine();return}let nearest=null,dist=4.2;for(let n of npcs){let d=n.position.distanceTo(player.position);if(d<dist){dist=d;nearest=n}}if(nearest){let s=seasons[season].scene[line];if(s){showLine()}else toast(nearest.userData.name+': пока нет дополнительной канонической реплики на этом этапе.');return}
-for(let it of items){if(!it.userData.taken&&it.position.distanceTo(player.position)<3){it.userData.taken=true;it.visible=false;inventory.push(it.userData.emoji+' '+it.userData.name);localStorage.setItem('cb_inv',JSON.stringify(inventory));toast('Найден предмет: '+it.userData.name);return}}
-toast('Подойди ближе к контриболу или предмету.')}
-$('action').onclick=interact;addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-document.querySelectorAll('[data-k]').forEach(b=>{let k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();keys[k]=true};['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
-renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY});addEventListener('pointerup',()=>drag=false);addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-lastX)*.006;pitch=Math.max(-.1,Math.min(.65,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});
-const map=$('mapcanvas').getContext('2d');
-function drawMap(){map.clearRect(0,0,300,300);map.fillStyle='#b7d4a0';map.fillRect(0,0,300,300);map.fillStyle='#888';map.fillRect(140,0,20,300);map.fillRect(0,132,300,20);map.fillStyle='#b4b7b9';map.fillRect(32,42,46,30);map.fillRect(218,35,44,38);map.fillStyle='#554';map.fillRect(145,25,10,250);map.fillStyle='#e3d3a8';map.fillRect(35,200,50,35);map.fillStyle='#d22';map.beginPath();map.arc(150+player.position.x*2.7,150+player.position.z*2.7,6,0,Math.PI*2);map.fill();map.fillStyle='#244';for(let n of npcs){map.beginPath();map.arc(150+n.position.x*2.7,150+n.position.z*2.7,4,0,Math.PI*2);map.fill()}}
-let clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.05);if(!dialogOpen){let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);let v=new THREE.Vector3(s,0,-f);if(v.lengthSq()){v.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);player.position.addScaledVector(v,dt*6);player.rotation.y=Math.atan2(v.x,v.z)}}player.position.x=THREE.MathUtils.clamp(player.position.x,-38,38);player.position.z=THREE.MathUtils.clamp(player.position.z,-38,38);let target=player.position.clone().add(new THREE.Vector3(0,.4,0));let offset=new THREE.Vector3(Math.sin(yaw)*9,3.6+pitch*4,Math.cos(yaw)*9);camera.position.lerp(target.clone().add(offset),.12);camera.lookAt(target);npcs.forEach((n,i)=>{n.position.y=.84+Math.sin(performance.now()*.0015+i)*.035});items.forEach((it,i)=>{if(!it.userData.taken){it.rotation.y+=dt*.8;it.position.y=.6+Math.sin(performance.now()*.002+i)*.09}});renderer.render(scene,camera);drawMap()}
-setCharacter();animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-})();
-</script></body></html>
+
+let currentSeason = 0;
+let currentDialogue = [];
+let dialogueIndex = 0;
+let activeTarget = null;
+let objectiveDone = false;
+
+function findCharacter(name) {
+  return characters.find(c => c.userData.name === name);
+}
+
+function getOrCreateCharacter(name) {
+  let character = findCharacter(name);
+
+  if (!character) {
+    character = makeBall(name, 0, 0);
+  }
+
+  return character;
+}
+
+function showObjective() {
+  const data = seasonData[currentSeason];
+
+  document.getElementById("seasonTitle").textContent = data.title;
+  document.getElementById("character").textContent =
+    data.player + " · Эмоция: нейтральная";
+
+  document.getElementById("goal").textContent =
+    objectiveDone ? "Задание выполнено!" : data.goal;
+
+  document.getElementById("hint").textContent =
+    objectiveDone
+      ? "Можешь выбрать другой сезон."
+      : "Подойди к нужному контриболу и нажми E.";
+}
+
+function startSeason(number) {
+  currentSeason = number;
+  objectiveDone = false;
+  currentDialogue = [];
+  dialogueIndex = 0;
+  activeTarget = null;
+
+  const data = seasonData[number];
+
+  characters.forEach(c => {
+    c.visible = false;
+  });
+
+  player = getOrCreateCharacter(data.player);
+  player.visible = true;
+  player.position.set(0, 0, 0);
+
+  data.people.forEach((name, index) => {
+    const npc = getOrCreateCharacter(name);
+    npc.visible = true;
+
+    const angle = (index / Math.max(data.people.length, 1)) * Math.PI * 2;
+    npc.position.set(
+      Math.cos(angle) * 4,
+      0,
+      Math.sin(angle) * 4 - 2
+    );
+  });
+
+  const target = findCharacter(data.target);
+
+  if (target) {
+    activeTarget = target;
+  }
+
+  document.getElementById("seasonScreen").style.display = "none";
+  document.getElementById("dialog").style.display = "none";
+
+  showObjective();
+}
+
+function openSeasons() {
+  const list = document.getElementById("seasonList");
+  list.innerHTML = "";
+
+  seasonData.forEach((season, index) => {
+    const button = document.createElement("button");
+    button.className = "seasonButton";
+    button.textContent = season.title;
+    button.onclick = () => startSeason(index);
+    list.appendChild(button);
+  });
+
+  document.getElementById("seasonScreen").style.display = "block";
+}
+
+function closeSeasons() {
+  document.getElementById("seasonScreen").style.display = "none";
+}
+
+function showDialogLine() {
+  const dialog = document.getElementById("dialog");
+
+  if (dialogueIndex >= currentDialogue.length) {
+    dialog.style.display = "none";
+    objectiveDone = true;
+    showObjective();
+    return;
+  }
+
+  const line = currentDialogue[dialogueIndex];
+
+  document.getElementById("dialogName").textContent = line[0];
+  document.getElementById("dialogText").textContent = line[1];
+
+  dialog.style.display = "block";
+}
+
+function closeDialog() {
+  if (currentDialogue.length === 0) return;
+
+  dialogueIndex++;
+  showDialogLine();
+}
+
+function interact() {
+  if (!player) return;
+
+  if (document.getElementById("dialog").style.display === "block") {
+    closeDialog();
+    return;
+  }
+
+  if (objectiveDone) return;
+
+  const target = activeTarget;
+
+  if (!target || !target.visible) {
+    document.getElementById("hint").textContent =
+      "Пока здесь нет нужного персонажа.";
+    return;
+  }
+
+  const distance = player.position.distanceTo(target.position);
+
+  if (distance > 3.2) {
+    document.getElementById("hint").textContent =
+      "Подойди ближе к " + target.userData.name + ".";
+    return;
+  }
+
+  currentDialogue = seasonData[currentSeason].dialogue;
+  dialogueIndex = 0;
+  showDialogLine();
+}
+
+function showInventory() {
+  alert("🎒 Предметы\n\nИнвентарь пока пуст.");
+}
+
+function showHelp() {
+  alert(
+    "❔ Управление\n\n" +
+    "WASD или стрелки — движение\n" +
+    "Кнопки на экране — движение на телефоне\n" +
+    "E — взаимодействие\n" +
+    "Мышь или палец — обзор камеры"
+  );
+}
+
+// Запускаем первый сезон
+startSeason(0);
+
+// ===== КОНЕЦ ЧАСТИ 3 =====
+
+
+// ===== ЧАСТЬ 4. ЭФФЕКТЫ И СОХРАНЕНИЯ =====
+
+// Подсветка цели
+const targetRing = new THREE.Mesh(
+  new THREE.TorusGeometry(1.15, 0.07, 8, 48),
+  new THREE.MeshBasicMaterial({
+    color: 0xffdf48
+  })
+);
+
+targetRing.rotation.x = Math.PI / 2;
+targetRing.position.y = 0.08;
+scene.add(targetRing);
+
+// Частицы
+const particles = [];
+
+function createParticles(x, z) {
+  for (let i = 0; i < 12; i++) {
+    const particle = new THREE.Mesh(
+      new THREE.SphereGeometry(0.07, 8, 8),
+      new THREE.MeshBasicMaterial({
+        color: 0xffdf70
+      })
+    );
+
+    particle.position.set(
+      x,
+      0.5 + Math.random(),
+      z
+    );
+
+    particle.userData.velocity = new THREE.Vector3(
+      (Math.random() - 0.5) * 0.08,
+      Math.random() * 0.08,
+      (Math.random() - 0.5) * 0.08
+    );
+
+    scene.add(particle);
+    particles.push(particle);
+  }
+}
+
+function updateParticles() {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+
+    p.position.add(p.userData.velocity);
+    p.userData.velocity.y -= 0.002;
+    p.material.opacity = Math.max(0, p.material.opacity - 0.015);
+    p.material.transparent = true;
+
+    if (p.position.y < 0) {
+      scene.remove(p);
+      particles.splice(i, 1);
+    }
+  }
+}
+
+// Инвентарь
+let inventory = [];
+
+function addItem(item) {
+  if (!inventory.includes(item)) {
+    inventory.push(item);
+    saveGame();
+  }
+}
+
+function showInventory() {
+  const text = inventory.length
+    ? inventory.map(item => "• " + item).join("\n")
+    : "Пока предметов нет.";
+
+  alert("🎒 ИНВЕНТАРЬ\n\n" + text);
+}
+
+// Сохранение
+function saveGame() {
+  const save = {
+    season: currentSeason,
+    inventory: inventory,
+    objectiveDone: objectiveDone
+  };
+
+  try {
+    localStorage.setItem("kontriboly_v040_save", JSON.stringify(save));
+  } catch (error) {
+    console.warn("Не удалось сохранить игру", error);
+  }
+}
+
+function loadGame() {
+  try {
+    const raw = localStorage.getItem("kontriboly_v040_save");
+
+    if (!raw) return;
+
+    const save = JSON.parse(raw);
+
+    if (Number.isInteger(save.season) &&
+        save.season >= 0 &&
+        save.season < seasonData.length) {
+      currentSeason = save.season;
+    }
+
+    if (Array.isArray(save.inventory)) {
+      inventory = save.inventory;
+    }
+
+    objectiveDone = save.objectiveDone === true;
+  } catch (error) {
+    console.warn("Сохранение не найдено", error);
+  }
+}
+
+// Подсветка нужного контриболa
+function updateTargetRing() {
+  if (!activeTarget || !activeTarget.visible || objectiveDone) {
+    targetRing.visible = false;
+    return;
+  }
+
+  targetRing.visible = true;
+  targetRing.position.x = activeTarget.position.x;
+  targetRing.position.z = activeTarget.position.z;
+
+  const scale = 1 + Math.sin(clock.getElapsedTime() * 4) * 0.08;
+  targetRing.scale.set(scale, scale, scale);
+}
+
+// Поворот камеры пальцем
+let cameraTouchX = null;
+let cameraAngle = 0;
+
+renderer.domElement.addEventListener("pointerdown", e => {
+  cameraTouchX = e.clientX;
+});
+
+renderer.domElement.addEventListener("pointermove", e => {
+  if (cameraTouchX === null) return;
+
+  const delta = e.clientX - cameraTouchX;
+  cameraAngle += delta * 0.005;
+  cameraTouchX = e.clientX;
+});
+
+renderer.domElement.addEventListener("pointerup", () => {
+  cameraTouchX = null;
+});
+
+renderer.domElement.addEventListener("pointercancel", () => {
+  cameraTouchX = null;
+});
+
+// Дополнительные анимации
+function updateExtraAnimations() {
+  if (!player) return;
+
+  characters.forEach((character, index) => {
+    if (!character.visible || character === player) return;
+
+    character.rotation.y +=
+      Math.sin(clock.getElapsedTime() + index) * 0.0008;
+  });
+}
+
+// Обновление камеры с поворотом
+const originalUpdateCamera = updateCamera;
+
+updateCamera = function() {
+  if (!player) return;
+
+  const distance = 12;
+
+  const targetX =
+    player.position.x + Math.sin(cameraAngle) * distance;
+
+  const targetZ =
+    player.position.z + Math.cos(cameraAngle) * distance;
+
+  camera.position.x += (targetX - camera.position.x) * 0.06;
+  camera.position.z += (targetZ - camera.position.z) * 0.06;
+  camera.position.y += (8 - camera.position.y) * 0.06;
+
+  camera.lookAt(
+    player.position.x,
+    0,
+    player.position.z
+  );
+};
+
+// Сохранение при смене сезона
+const originalStartSeason = startSeason;
+
+startSeason = function(number) {
+  originalStartSeason(number);
+  saveGame();
+  createParticles(0, 0);
+};
+
+// Сохранение после задания
+const originalShowObjective = showObjective;
+
+showObjective = function() {
+  originalShowObjective();
+
+  if (objectiveDone) {
+    addItem("Заметка из сезона " + (currentSeason + 1));
+    createParticles(player.position.x, player.position.z);
+    saveGame();
+  }
+};
+
+// Обновление главного цикла
+const previousGameLoop = gameLoop;
+
+gameLoop = function() {
+  requestAnimationFrame(gameLoop);
+
+  updateMovement();
+  updateCamera();
+  animateBalls();
+  updateTargetRing();
+  updateParticles();
+  updateExtraAnimations();
+
+  renderer.render(scene, camera);
+};
+
+// Восстановление сохранения
+loadGame();
+
+if (currentSeason !== 0 || objectiveDone) {
+  startSeason(currentSeason);
+
+  if (objectiveDone) {
+    document.getElementById("goal").textContent =
+      "Задание выполнено!";
+  }
+}
+
+// Перезапускаем игровой цикл
+gameLoop();
+
+// ===== КОНЕЦ ИГРЫ =====
+
+
+
+</body>
+</html>
