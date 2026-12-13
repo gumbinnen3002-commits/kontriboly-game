@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101322">
+<title>GPT-1 — твой ИИ-помощник</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0f1b;--panel:#14192a;--panel2:#1b2237;--line:#29324b;--text:#f3f5ff;--muted:#9ba6c2;--accent:#8b7cff;--accent2:#5ed6c2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#282650 0,transparent 45%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.app{min-height:100vh;display:grid;grid-template-columns:260px 1fr}.sidebar{border-right:1px solid var(--line);background:#0d1120d9;padding:22px 16px;display:flex;flex-direction:column;gap:22px}
+.brand{display:flex;align-items:center;gap:11px;padding:3px 5px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#a18bff,#5ed6c2);display:grid;place-items:center;color:#101322;font-size:21px;font-weight:900;box-shadow:0 8px 28px #8b7cff40}.brand strong{font-size:18px;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:1px}
+.newchat{border:1px solid #46416f;background:#24213f;color:#fff;padding:12px 14px;border-radius:12px;text-align:left;font:inherit;cursor:pointer}.newchat:hover{background:#302a55}.side-label{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:#74809e;padding:0 7px}.history{color:var(--muted);font-size:13px;padding:0 8px}.side-bottom{margin-top:auto;border:1px solid var(--line);border-radius:13px;padding:13px;color:var(--muted);font-size:12px}.side-bottom b{color:var(--text);display:block;margin-bottom:4px}
+main{min-width:0;display:flex;flex-direction:column;min-height:100vh}.topbar{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;background:#0d112080;backdrop-filter:blur(12px)}.model{font-weight:650}.status{font-size:12px;color:var(--accent2);display:flex;align-items:center;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 10px #5ed6c2}
+.chat{width:min(850px,100%);margin:0 auto;padding:35px 24px 170px;flex:1}.welcome{text-align:center;padding:11vh 10px 30px}.orb{width:68px;height:68px;margin:0 auto 22px;border-radius:24px;background:linear-gradient(135deg,#a18bff,#5ed6c2);display:grid;place-items:center;color:#111529;font-size:32px;font-weight:900;box-shadow:0 15px 45px #8b7cff35}.welcome h1{font-size:clamp(28px,5vw,40px);margin:0 0 9px;letter-spacing:-1.2px}.welcome p{color:var(--muted);margin:0 auto;max-width:460px}.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:27px auto 0;max-width:590px}.suggestion{border:1px solid var(--line);background:#151b2d;color:#dfe4f7;text-align:left;padding:14px;border-radius:13px;cursor:pointer;font:inherit;font-size:13px}.suggestion:hover{border-color:#7569c8;background:#1c2140}.messages{display:flex;flex-direction:column;gap:20px}.message{display:flex;gap:12px;align-items:flex-start;max-width:100%}.message.user{justify-content:flex-end}.avatar{width:30px;height:30px;flex:0 0 30px;border-radius:10px;background:linear-gradient(135deg,#a18bff,#5ed6c2);color:#111529;display:grid;place-items:center;font-weight:900;font-size:13px}.bubble{max-width:min(680px,calc(100% - 45px));padding:12px 15px;border-radius:15px;background:var(--panel);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}.user .bubble{background:#29264b;border-color:#514987}.composer-wrap{position:fixed;bottom:0;left:260px;right:0;padding:25px 24px 18px;background:linear-gradient(transparent,var(--bg) 24%)}.composer{max-width:800px;margin:auto;border:1px solid #3a4260;background:#171d30;border-radius:18px;padding:10px;display:flex;align-items:flex-end;gap:10px;box-shadow:0 12px 45px #0005}.composer textarea{flex:1;resize:none;border:0;outline:0;background:transparent;color:var(--text);font:inherit;min-height:28px;max-height:150px;padding:7px 8px}.composer textarea::placeholder{color:#7e89a7}.send{border:0;border-radius:12px;background:linear-gradient(135deg,#a18bff,#6ccebd);color:#111529;font-weight:800;width:40px;height:40px;cursor:pointer;font-size:18px}.send:disabled{opacity:.4;cursor:not-allowed}.hint{text-align:center;color:#77819c;font-size:11px;margin:9px 0 0}.disclaimer{color:#8c96b1;font-size:11px;text-align:center;margin-top:6px}
+@media(max-width:700px){.app{grid-template-columns:1fr}.sidebar{display:none}.topbar{height:58px;padding:0 17px}.chat{padding:20px 15px 160px}.welcome{padding-top:10vh}.composer-wrap{left:0;padding:15px 12px 12px}.suggestions{grid-template-columns:1fr}.side-bottom{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">G</div><div><strong>GPT-1</strong><small>Твой ИИ-помощник</small></div></div>
+  <button class="newchat" id="newChat">＋ &nbsp; Новый чат</button>
+  <div class="side-label">История</div>
+  <div class="history" id="history">Пока здесь пусто</div>
+  <div class="side-bottom"><b>GPT-1 · Версия 1.0</b>Первый прототип нашего ИИ.<br>Он пока учится отвечать на вопросы.</div>
+</aside>
+<main>
+  <header class="topbar"><div class="model">GPT-1 <span style="color:var(--muted);font-weight:400">/ Prototype</span></div><div class="status"><span class="dot"></span> Онлайн</div></header>
+  <section class="chat">
+    <div class="welcome" id="welcome">
+      <div class="orb">G</div>
+      <h1>Привет! Я GPT-1.</h1>
+      <p>Я первый прототип нашего ИИ-помощника. Задай мне вопрос — и начнём общаться.</p>
+      <div class="suggestions">
+        <button class="suggestion">Объясни, что такое искусственный интеллект</button>
+        <button class="suggestion">Помоги придумать идею для игры</button>
+        <button class="suggestion">Расскажи интересный факт</button>
+        <button class="suggestion">Помоги с математикой: 25 × 4</button>
+      </div>
+    </div>
+    <div class="messages" id="messages"></div>
+  </section>
+  <div class="composer-wrap">
+    <form class="composer" id="form">
+      <textarea id="input" rows="1" placeholder="Напиши сообщение GPT-1..." aria-label="Сообщение"></textarea>
+      <button class="send" id="send" type="submit" aria-label="Отправить">↑</button>
+    </form>
+    <div class="hint">Enter — отправить · Shift + Enter — новая строка</div>
+    <div class="disclaimer">GPT-1 сейчас работает в демо-режиме: ответы формируются простыми встроенными правилами.</div>
+  </div>
+</main>
+</div>
+<script>
+const input=document.getElementById('input'),form=document.getElementById('form'),messages=document.getElementById('messages'),welcome=document.getElementById('welcome'),send=document.getElementById('send');
+function addMessage(text,who){const row=document.createElement('div');row.className='message '+who; if(who==='assistant'){const av=document.createElement('div');av.className='avatar';av.textContent='G';row.append(av)}const b=document.createElement('div');b.className='bubble';b.textContent=text;row.append(b);if(who==='user'){}messages.append(row);window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});}
+function answer(q){
+ const s=q.toLowerCase().trim();
+ if(/привет|здравствуй|хай|hello|ку\b/.test(s))return 'Привет! Рад знакомству. Я GPT-1 — пока простая версия, но буду становиться умнее. Что хочешь узнать?';
+ if(/кто ты|что ты такое|представься/.test(s))return 'Я GPT-1 — первый прототип нашего ИИ-помощника. Я умею поддерживать простой разговор, объяснять некоторые темы и помогать с идеями. Пока я не такая мощная языковая модель, как ChatGPT.';
+ if(/искусственн|ии\b|нейросет/.test(s))return 'Искусственный интеллект (ИИ) — это технологии, которые помогают компьютерам выполнять задачи, обычно требующие человеческого мышления: понимать текст, находить закономерности и создавать ответы. Я тоже простой пример ИИ-помощника, хотя сейчас работаю по заранее заданным правилам.';
+ if(/роблокс|roblox|игр/.test(s))return 'Классная тема! Для игры можно придумать цель, систему уровней, награды и улучшения. Например, сделать кликер, где игрок открывает новые миры и собирает редкие ресурсы. Какой жанр тебе нравится?';
+ if(/математ|сколько будет|посчитай|вычисли/.test(s)){const m=s.match(/(-?\d+(?:[.,]\d+)?)\s*([+*/×x-])\s*(-?\d+(?:[.,]\d+)?)/);if(m){let a=Number(m[1].replace(',','.')),b=Number(m[3].replace(',','.')),op=m[2],r=op==='+'?a+b:op==='-'?a-b:(op==='*'||op==='×'||op==='x')?a*b:b===0?'на ноль делить нельзя':a/b;return 'Давай посчитаем: '+a+' '+op+' '+b+' = '+r+'.';}return 'Конечно, помогу с математикой! Напиши пример целиком, например: 25 × 4.';}
+ if(/факт|интересн/.test(s))return 'Интересный факт: осьминоги имеют три сердца. Два помогают прокачивать кровь через жабры, а одно — по остальному телу.';
+ if(/спасибо|благодар/.test(s))return 'Пожалуйста! Обращайся, если понадобится помощь.';
+ if(/пока|до свидан/.test(s))return 'Пока! Увидимся в следующем разговоре. 👋';
+ if(/помоги|как сделать|как создать/.test(s))return 'Давай разберёмся вместе. Сначала уточним цель, а потом разделим задачу на простые шаги. Можешь написать, что именно хочешь сделать.';
+ return 'Интересный вопрос! Я пока GPT-1 версии 1.0 и не умею понимать любые темы так же хорошо, как ChatGPT. Но я попробую помочь: уточни вопрос или добавь немного контекста.';
+}
+function submit(text){const q=(text??input.value).trim();if(!q)return;welcome.style.display='none';addMessage(q,'user');input.value='';input.style.height='auto';send.disabled=true;setTimeout(()=>{addMessage(answer(q),'assistant');send.disabled=false;input.focus()},350);}
+form.addEventListener('submit',e=>{e.preventDefault();submit()});
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit()}});
+input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,150)+'px'});
+document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>submit(b.textContent)));
+document.getElementById('newChat').addEventListener('click',()=>{messages.innerHTML='';welcome.style.display='block';input.value='';input.focus()});
+</script>
+</body>
+</html>
