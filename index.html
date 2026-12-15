@@ -1,57 +1,325 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GPT-1.2 | MRcountybolls</title>
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BUNKER: Edge of the Network</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#30245a,transparent 38%),#0b0b14;color:#f5f2ff;font:15px system-ui,Arial}.app{max-width:1000px;margin:auto;padding:20px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.brand{display:flex;gap:12px;align-items:center}.logo{background:linear-gradient(135deg,#9c7bff,#37d9c6);color:#111;border-radius:14px;padding:12px;font-weight:900}.muted{color:#aaa6c3;font-size:12px}.ver{border:1px solid #63538d;border-radius:30px;padding:7px 12px;color:#cbbcff}.layout{display:grid;grid-template-columns:235px 1fr;gap:15px}.side,.chat{background:#141422;border:1px solid #34334d;border-radius:18px;overflow:hidden}.side{padding:15px;height:max-content}.plan,.balance{background:#202035;border:1px solid #393852;border-radius:13px;padding:12px;margin:9px 0}.active{border-color:#9c7bff}.balance{background:linear-gradient(130deg,#30234e,#123c40)}button{background:linear-gradient(130deg,#9676f7,#5576d9);border:0;color:white;padding:10px 13px;border-radius:10px;font-weight:700;cursor:pointer}button.secondary{background:#292940;border:1px solid #45445f}.plan button{width:100%;margin-top:9px}.balance strong{font-size:24px;display:block}.chat{display:flex;flex-direction:column;min-height:650px}.head{padding:17px;border-bottom:1px solid #34334d;display:flex;justify-content:space-between}.msgs{padding:18px;display:flex;flex-direction:column;gap:12px;flex:1;max-height:58vh;overflow:auto}.msg{max-width:88%;padding:12px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}.bot{background:#24243a;border:1px solid #393852;align-self:flex-start}.user{background:linear-gradient(130deg,#6552b8,#287e80);align-self:flex-end}.who{font-size:10px;font-weight:800;color:#c9c2ef;margin-bottom:4px}.quick{padding:0 14px 12px;display:flex;gap:7px;flex-wrap:wrap}.quick button{font-size:12px;padding:8px}.compose{display:flex;gap:8px;padding:14px;border-top:1px solid #34334d}.compose input{flex:1;min-width:0;background:#0d0d18;color:white;border:1px solid #41405d;border-radius:11px;padding:13px}.note{font-size:11px;color:#aaa6c3;margin-top:12px;line-height:1.5}@media(max-width:680px){.app{padding:12px}.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:7px}.side h4,.note{grid-column:1/-1}.plan,.balance{margin:0}.msgs{max-height:52vh}}
-</style></head><body><div class="app">
-<header class="top"><div class="brand"><div class="logo">G1</div><div><b>GPT-1 · MRcountybolls</b><div class="muted">Экспериментальный ИИ-помощник</div></div></div><span class="ver">VERSION 1.2.0</span></header>
-<div class="layout"><aside class="side"><h4>ТАРИФ</h4>
-<div class="plan active" id="free"><b>Free · GPT-1.0</b><div class="muted">Базовый режим</div><button class="secondary" onclick="choose('free')">Выбрать Free</button></div>
-<div class="plan" id="go"><b>Go · GPT-1.2</b><div class="muted">Расширенная демо-логика · $10</div><button onclick="choose('go')">Попробовать Go</button></div>
-<div class="balance"><div class="muted">ВИРТУАЛЬНЫЙ БАЛАНС</div><strong id="cash">$0.00</strong><button onclick="earn()">Нажать +$0.10</button><div class="muted">Демо-кликер, не реальные деньги.</div></div>
-<div class="note">Создатели: <b>MRcountybolls</b><br>Важно: GPT-1.2 — прототип с правилами и словарём, а не полноценная обученная нейросеть. Кнопка Go не списывает деньги.</div>
-</aside>
-<main class="chat"><div class="head"><div><b>Новый чат</b><div class="muted">Задай вопрос или отправь пример</div></div><span style="color:#70dca7">● Демо онлайн</span></div>
-<div class="msgs" id="msgs"><div class="msg bot"><div class="who">GPT-1</div>Привет! Я GPT-1 от MRcountybolls. Я умею решать простые примеры, объяснять некоторые понятия и распознавать знакомые слова. Если не знаю ответ — скажу честно.</div></div>
-<div class="quick"><button class="secondary" onclick="quick('125 × 8')">Решить пример</button><button class="secondary" onclick="quick('Что такое гравитация?')">Что такое гравитация?</button><button class="secondary" onclick="quick('Кто создал GPT-1?')">Кто создал GPT-1?</button><button class="secondary" onclick="quick('Помоги составить предложение со словом космос')">Составить предложение</button></div>
-<div class="compose"><input id="input" placeholder="Напиши сообщение..." autocomplete="off"><button onclick="send()">Отправить</button></div></main></div></div>
-<script>
-let mode='free',cash=0;const $=x=>document.getElementById(x);
-function choose(m){mode=m;$('free').classList.toggle('active',m==='free');$('go').classList.toggle('active',m==='go');say('GPT-1',m==='go'?'Включён демонстрационный Go — GPT-1.2. Оплата не производится.':'Выбран Free — GPT-1.0.')}
-function earn(){cash=Math.round((cash+.1)*100)/100;$('cash').textContent='$'+cash.toFixed(2)}
-function say(w,t){let d=document.createElement('div');d.className='msg '+(w==='Ты'?'user':'bot');let h=document.createElement('div');h.className='who';h.textContent=w;let p=document.createElement('div');p.textContent=t;d.append(h,p);$('msgs').append(d);$('msgs').scrollTop=$('msgs').scrollHeight}
-function quick(t){$('input').value=t;send()}
-const defs={
-'гравитация':'Гравитация — взаимодействие, из-за которого тела притягиваются друг к другу.',
-'космос':'Космос — пространство за пределами атмосферы Земли, где находятся звёзды, планеты и другие объекты.',
-'нейросеть':'Нейросеть — вычислительная модель, состоящая из связанных искусственных нейронов.',
-'искусственный интеллект':'Искусственный интеллект — технологии, позволяющие компьютерам выполнять задачи, обычно требующие человеческого мышления.',
-'робот':'Робот — устройство, которое выполняет действия автоматически или по командам.',
-'планета':'Планета — небесное тело, обращающееся вокруг звезды.',
-'звезда':'Звезда — горячий шар газа, излучающий свет и тепло.',
-'океан':'Океан — огромная часть водной оболочки Земли.',
-'история':'История — наука о прошлом человеческого общества.',
-'математика':'Математика — наука о числах, величинах, формах и отношениях.',
-'программирование':'Программирование — создание компьютерных программ.',
-'алгоритм':'Алгоритм — точная последовательность действий для решения задачи.',
-'энергия':'Энергия — физическая величина, характеризующая способность системы совершать работу.',
-'экосистема':'Экосистема — живые организмы и среда их обитания, связанные между собой.',
-'континент':'Континент — огромный массив суши Земли.'
-};
-const vocab=`абажур абзац автобус автомобиль автор адрес азбука аквариум активность алгоритм алмаз алфавит анализ ангел ананас анатомия апрель арбуз арена армия аромат архив астероид астрономия атмосфера атом август аудитория бабочка багаж балкон балет банка барабан бархат башня бег бегемот белка берёза беседа библиотека билет биология бирюза блокнот богатство болото борода ботаника бочка браслет бревно бригада бровь буква бумага буря бутерброд быт вагон важность вакуум валюта ванна вариант варенье вата ветер ветка вечер вещь вещество видео велосипед век весна весы ветеринар вилка виноград вирус витрина внимание вода водопад воздух возраст вокзал волна волшебство вопрос восток врач время встреча вулкан выбор высота гаджет газ газета галактика гараж гармония герой география герб гитара глаз глобус глубина глина гнездо год гора город гордость горох горшок гостинец государство грамматика граница гравитация гроза группа груша губка дача двигатель двор девочка действие декабрь дело дерево деревня день деньги держава десерт деталь джаз диван динозавр директор диск дисциплина доброта дождь доказательство документ долина дом дорога доска друг дружба дым единство ёж ежегодник ель енот естествознание жизнь животное журнал задача завод заголовок загадка закон залив замок занятие запад заповедник запах заря звезда звук земля зерно зеркало зима змея знание золото зонт зоопарк игра игла идея изобретение изображение изумруд имя иней интернет инструмент интеллект искусство история источник июль июнь кабина кабинет каблук кавычки кадр календарь камень камера камин кампания канал каникулы капля карандаш картина карта карман картофель касса каталог катер качество квадрат квартира кедр клавиатура клад класс книга кнопка ковёр кожа колесо коллекция колония комар комета команда комедия компьютер конверт конфета концерт конкурс корабль корень коридор корова космос костёр кот котёнок кошка краска красота кратер кролик кровать круг культура курица лампа ландыш лес лето летопись литература лист лицо личность лодка логика ложка луна луч магазин май мастер материал математика машина медведь мелодия металл метр метро мечта месяц мебель микроскоп миллион минута мир модель молекула молоко момент море мороз мост музыка мысль мяч наблюдение надежда название наука небо неделя независимость нейрон нейросеть нить ноябрь ночь ножницы номер объект облако область общество обувь огонь огород одежда озеро октябрь океан остров окраина олень орбита организация орёл осень ось ответ отвага открытие отдых отряд охрана ошибка память папка пар парта пассажир пассажирский пейзаж пение песок песня петля печенье печь пирамида план планета пластик площадь поезд полезность поле полка польза помощь попугай порядок портрет пословица посуда почва правда праздник предмет природа приключение причина пример принтер профессия программа программирование проект пространство путешествие пустыня пыль пятница работа рабочий радость радуга радио радиус растение рассказ ракета рама река реальность ребус редкость режим решение рисунок робот родина родник роза роса рубашка рубль рука ручка рыба рынок сад салют самолёт самокат самоцвет сахар север секунда семья сентябрь сердце сила символ симметрия система сказка скорость скворец скелет скрипка слово словарь слон случай смелость снег собака событие совесть солнце соль сон сорт сосна состав спутник спорт средство станция столица страна строительство студент стул судьба сумка сумерки суп суббота счастье счёт таблица тайна талант танец театр телефон температура территория текст техника технология тетрадь тигр тишина ткань товарищ тополь точка трава традиция транспорт треугольник труд труба туман турист улица ум угол уголь удача украшение урок уровень утро учёба учитель фабрика факт фантазия февраль фигура физика флаг флот фотография функция футбол характер хижина химия хлеб хобби холод хор храбрость цвет цветок цель центр цепь человек честность четверг число чудо чувство шапка шар шахматы школа шоссе шоколад шорох шутка щётка экран экскурсия энергия энциклопедия эпоха эхо юг юмор юность яблоко явление январь язык яркость ястреб`.split(/\s+/);
-function reply(s){
- let q=s.toLowerCase().trim(),m=q.replace(/,/g,'.').replace(/[×хх]/g,'*').replace(/[÷:]/g,'/').match(/(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)/);
- if(m){let a=+m[1],b=+m[3],r=m[2]==='+'?a+b:m[2]==='-'?a-b:m[2]==='*'?a*b:b===0?null:a/b;return m[2]==='/'&&b===0?'На ноль делить нельзя.':`Решение: ${a} ${m[2]} ${b} = ${Number(r.toFixed(8))}.`}
- if(/кто создал|создател|кто разработал/.test(q))return 'Мои создатели — команда MRcountybolls.';
- if(/кто ты|представься|что ты за/.test(q))return 'Я GPT-1 — экспериментальный помощник проекта MRcountybolls. Сейчас я работаю как браузерный прототип версии '+(mode==='go'?'1.2':'1.0')+'.';
- if(/привет|здравствуй|добрый день|хай/.test(q))return 'Привет! Задай вопрос или отправь пример.';
- if(/спасибо/.test(q))return 'Пожалуйста! Рад помочь.';
- if(/пока|до свидания/.test(q))return 'До встречи! Удачи!';
- if(/помоги составить предложение/.test(q)){let w=q.split('со словом')[1];return w?'Пример: «'+w.trim().replace(/[.!?]$/,'')+' играет важную роль в нашей жизни».':'Напиши слово, и я попробую составить предложение.'}
- for(let k in defs)if(q.includes(k))return defs[k];
- let known=vocab.filter(w=>w.length>3&&q.includes(w)).slice(0,6);
- if(known.length)return 'Я распознал знакомые слова: '+known.join(', ')+'. Но пока не могу надёжно понять весь смысл фразы. Попробуй спросить проще.';
- if(/что такое|объясни|что значит/.test(q))return 'У меня пока нет точного определения этого понятия. Не хочу выдумывать ответ — добавь его в словарь GPT-1.';
- return mode==='go'?'Я пока не смог уверенно понять запрос. У меня есть словарь и простые правила, но ещё нет полноценной языковой модели.':'Я пока не понял сообщение. Переключись на демо-Go, чтобы попробовать расширенную логику GPT-1.2.';
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050a0c;color:#b9ffd1;
+ font-family:Consolas,monospace;padding:20px;
 }
-function send(){let i=$('input'),s=i.value.trim();if(!s)return;say('Ты',s);i.value='';setTimeout(()=>say('GPT-1',reply(s)),150)}
-$('input').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
-</script></body></html>
+main{max-width:850px;margin:auto}
+header{
+ border:1px solid #20b879;padding:22px;
+ background:linear-gradient(135deg,#071b18,#090d12);
+ box-shadow:0 0 25px #00ff7730;
+}
+h1{color:#39ff9a;font-size:clamp(23px,5vw,38px);margin:0}
+.subtitle{color:#7b9b8a;font-size:12px;margin-top:8px}
+.panel{
+ background:#0a1315;border:1px solid #174b3a;
+ padding:17px;margin-top:15px;border-radius:5px;
+}
+h2{color:#ffc65c;font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:#101c1c;padding:12px;border:1px solid #214337}
+.stat b{display:block;font-size:12px;margin-bottom:9px}
+.value{float:right;color:#fff}
+.bar{height:9px;background:#24302d;margin-top:8px}
+.fill{height:100%;background:#39ff9a;transition:width .4s}
+#eventTitle{color:#39ff9a;font-size:20px}
+#description{color:#b1c9bc;line-height:1.6}
+button{
+ display:block;width:100%;text-align:left;
+ padding:14px;margin:10px 0;
+ background:#101e1b;color:#baffd3;
+ border:1px solid #26885c;cursor:pointer;
+ font:inherit;transition:.2s;
+}
+button:hover:not(:disabled){
+ background:#17412e;border-color:#39ff9a;
+ box-shadow:0 0 12px #39ff9a40;
+}
+button:disabled{opacity:.4;cursor:not-allowed}
+#log{
+ height:180px;overflow-y:auto;background:#030807;
+ padding:12px;border:1px solid #174b3a;
+ color:#83c9a0;font-size:12px;line-height:1.7;
+}
+.logline{margin-bottom:5px}
+.warning{color:#ffb64c}
+.good{color:#39ff9a}
+.bad{color:#ff6565}
+#result{font-size:17px;line-height:1.7}
+footer{text-align:center;color:#486a59;font-size:11px;margin:20px}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <h1>▣ BUNKER</h1>
+ <div class="subtitle">EDGE OF THE NETWORK // BUILD 1.0.0</div>
+ <p>Заброшенный дата-центр. Семь дней до восстановления связи.</p>
+</header>
+
+<section class="panel">
+ <div class="stats">
+  <div class="stat">
+   <b>⚡ ЭНЕРГИЯ <span class="value" id="v0">75</span></b>
+   <div class="bar"><div class="fill" id="b0"></div></div>
+  </div>
+  <div class="stat">
+   <b>❄ ОХЛАЖДЕНИЕ <span class="value" id="v1">75</span></b>
+   <div class="bar"><div class="fill" id="b1"></div></div>
+  </div>
+  <div class="stat">
+   <b>▣ ЦЕЛОСТНОСТЬ <span class="value" id="v2">75</span></b>
+   <div class="bar"><div class="fill" id="b2"></div></div>
+  </div>
+ </div>
+ <p>ДЕНЬ: <span id="day">1</span> / 7</p>
+</section>
+
+<section class="panel" id="game">
+ <div id="eventTitle">СИСТЕМА ЗАПУСКАЕТСЯ...</div>
+ <p id="description"></p>
+ <div id="choices"></div>
+</section>
+
+<section class="panel">
+ <h2>▸ SYSTEM LOG</h2>
+ <div id="log"></div>
+</section>
+
+<section class="panel" id="ending" hidden>
+ <h2>▸ ИТОГОВЫЙ ОТЧЁТ</h2>
+ <div id="result"></div>
+ <button onclick="restart()">↻ ПЕРЕЗАПУСТИТЬ СИСТЕМУ</button>
+</section>
+
+<footer>NO INTERNET // NO EXTERNAL LIBRARIES // SURVIVE 7 DAYS</footer>
+</main>
+
+<script>
+"use strict";
+
+const events=[
+{
+ title:"ДЕНЬ 1 — НЕИЗВЕСТНЫЙ СИГНАЛ",
+ desc:"На главном сервере обнаружен неизвестный сигнал. Он потребляет энергию, но его источник неизвестен.",
+ choices:[
+  ["Отключить неизвестный канал",[-12,5,3],0.08],
+  ["Изучить сигнал",[-8,-8,4],0.22],
+  ["Изолировать сервер",[-5,-4,10],0.10]
+ ]
+},
+{
+ title:"ДЕНЬ 2 — СБОЙ ОХЛАЖДЕНИЯ",
+ desc:"Температура серверного зала растёт. Автоматическая система охлаждения перестала отвечать.",
+ choices:[
+  ["Запустить резервные вентиляторы",[-10,18,-2],0.10],
+  ["Перераспределить нагрузку",[-5,10,5],0.15],
+  ["Отключить часть серверов",[8,12,-5],0.12]
+ ]
+},
+{
+ title:"ДЕНЬ 3 — ПОВРЕЖДЁННЫЙ НОСИТЕЛЬ",
+ desc:"Найден старый накопитель с важными системными данными. Его подключение может повредить систему.",
+ choices:[
+  ["Восстановить данные",[-12,-5,18],0.22],
+  ["Создать резервную копию",[-8,-3,10],0.08],
+  ["Уничтожить носитель",[5,4,3],0.05]
+ ]
+},
+{
+ title:"ДЕНЬ 4 — ЭНЕРГЕТИЧЕСКИЙ КРИЗИС",
+ desc:"Внешняя электросеть полностью отключилась. Остался только внутренний генератор.",
+ choices:[
+  ["Перевести всё на генератор",[-18,-5,2],0.15],
+  ["Отключить второстепенные системы",[15,3,-4],0.12],
+  ["Попытаться восстановить сеть",[-12,-3,12],0.25]
+ ]
+},
+{
+ title:"ДЕНЬ 5 — НЕИЗВЕСТНОЕ ОБНОВЛЕНИЕ",
+ desc:"На экране появилось автоматическое обновление неизвестного происхождения.",
+ choices:[
+  ["Установить обновление",[-8,-4,15],0.28],
+  ["Проверить исходный код",[-10,-3,8],0.12],
+  ["Заблокировать обновление",[2,4,5],0.08]
+ ]
+},
+{
+ title:"ДЕНЬ 6 — ПЕРЕГРУЗКА ЯДРА",
+ desc:"Центральный процессор работает на пределе. Система предупреждает о критической нагрузке.",
+ choices:[
+  ["Снизить производительность",[-4,12,8],0.08],
+  ["Охладить центральное ядро",[-8,20,3],0.12],
+  ["Продолжить работу на максимуме",[-15,-12,-8],0.30]
+ ]
+},
+{
+ title:"ДЕНЬ 7 — ПОСЛЕДНИЙ ПРОТОКОЛ",
+ desc:"На терминале появляется сообщение: «Последний шанс восстановить дата-центр». Нужно принять окончательное решение.",
+ choices:[
+  ["Запустить полное восстановление",[-18,-12,22],0.20],
+  ["Сохранить ядро системы",[-8,5,15],0.10],
+  ["Передать управление резервному ИИ",[-5,-8,10],0.18]
+ ]
+}
+];
+
+let resources=[75,75,75];
+let day=0;
+let finished=false;
+let busy=false;
+
+const $=id=>document.getElementById(id);
+
+function log(message,type=""){
+ const line=document.createElement("div");
+ line.className="logline "+type;
+ $("log").appendChild(line);
+ let i=0;
+ function typeNext(){
+  if(i<message.length){
+   line.textContent+=message[i++];
+   $("log").scrollTop=$("log").scrollHeight;
+   setTimeout(typeNext,9);
+  }
+ }
+ typeNext();
+}
+
+function update(){
+ resources.forEach((v,i)=>{
+  $("v"+i).textContent=v;
+  $("b"+i).style.width=v+"%";
+  $("b"+i).style.background=
+   v<30?"#ff5757":v<50?"#ffbd50":"#39ff9a";
+ });
+ $("day").textContent=Math.min(day+1,7);
+}
+
+function checkDeath(){
+ const names=["Энергия","Охлаждение","Целостность системы"];
+ const index=resources.findIndex(v=>v<=0);
+ if(index!==-1){
+  finish("КРИТИЧЕСКИЙ СБОЙ",
+   "Ресурс «"+names[index]+"» достиг нуля. Дата-центр отключён. Вы не смогли удержать систему.");
+  return true;
+ }
+ return false;
+}
+
+function showEvent(){
+ if(finished)return;
+ if(day>=7){
+  ending();
+  return;
+ }
+ const event=events[day];
+ $("eventTitle").textContent=event.title;
+ $("description").textContent=event.desc;
+ $("choices").innerHTML="";
+ event.choices.forEach((choice,index)=>{
+  const button=document.createElement("button");
+  button.textContent=(index+1)+". "+choice[0];
+  button.onclick=()=>choose(index);
+  $("choices").appendChild(button);
+ });
+ update();
+}
+
+function choose(index){
+ if(finished||busy)return;
+ busy=true;
+ const event=events[day];
+ const choice=event.choices[index];
+ const delta=choice[1];
+ const risk=choice[2];
+
+ document.querySelectorAll("#choices button").forEach(b=>b.disabled=true);
+
+ resources=resources.map((v,i)=>
+  Math.max(0,Math.min(100,v+delta[i]))
+ );
+
+ log("ДЕНЬ "+(day+1)+": "+choice[0],"good");
+
+ if(Math.random()<risk){
+  const losses=[
+   Math.floor(Math.random()*11)+5,
+   Math.floor(Math.random()*11)+5,
+   Math.floor(Math.random()*11)+5
+  ];
+  const target=Math.floor(Math.random()*3);
+  resources[target]=Math.max(0,resources[target]-losses[target]);
+  log("⚠ СКРЫТЫЙ РИСК! Дополнительные потери: "+
+      ["Энергия","Охлаждение","Целостность"][target]+
+      " -"+losses[target],"warning");
+ }else{
+  log("Скрытый риск не реализовался.","good");
+ }
+
+ update();
+ if(checkDeath()){busy=false;return;}
+
+ day++;
+ setTimeout(()=>{
+  busy=false;
+  showEvent();
+ },700);
+}
+
+function ending(){
+ const [energy,cooling,integrity]=resources;
+ let title,text;
+
+ if(energy>=70&&cooling>=70&&integrity>=70){
+  title="🏆 ИДЕАЛЬНОЕ ВОССТАНОВЛЕНИЕ";
+  text="Все три системы работают стабильно. Дата-центр восстановлен. Вы стали легендарным оператором.";
+ }else if(energy>=45&&cooling>=45&&integrity>=45){
+  title="🟢 СИСТЕМА ВЫЖИЛА";
+  text="Дата-центр пережил семь дней. Некоторые системы повреждены, но основное ядро работает.";
+ }else{
+  title="🟠 ПОСЛЕДНИЙ РУБЕЖ";
+  text="Вы удержали систему до седьмого дня, но дата-центр находится в критическом состоянии. Восстановление потребует долгой работы.";
+ }
+ finish(title,text);
+}
+
+function finish(title,text){
+ finished=true;
+ $("game").hidden=true;
+ $("ending").hidden=false;
+ $("result").innerHTML=
+  "<h2>"+title+"</h2><p>"+text+"</p>"+
+  "<p>Энергия: "+resources[0]+
+  "%<br>Охлаждение: "+resources[1]+
+  "%<br>Целостность: "+resources[2]+"%</p>"+
+  "<p>Пройдено дней: "+day+" / 7</p>";
+ log("ИГРА ЗАВЕРШЕНА: "+title,"warning");
+}
+
+function restart(){
+ resources=[75,75,75];
+ day=0;
+ finished=false;
+ busy=false;
+ $("game").hidden=false;
+ $("ending").hidden=true;
+ $("log").innerHTML="";
+ log("BOOT SEQUENCE INITIATED...");
+ log("OPERATOR CONNECTED.");
+ log("Цель: продержаться семь дней.");
+ showEvent();
+}
+
+restart();
+</script>
+</body>
+</html>
